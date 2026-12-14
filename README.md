@@ -1,6 +1,14 @@
 # Symbolic regression for power grid frequency dynamics
 
-Code for [Data-Driven Identification of Nonlinear Frequency Dynamics in the South Korean Power Grid Using Symbolic Regression](https://doi.org/10.1145/3861130.3861150) by Felix Wang, Maily Doan, Xinyi Wen and Benjamin Schäfer, *ACM SIGEnergy Energy Informatics Review* 6(3), 257–268 (2026).
+This is the repository for the paper [Data-Driven Identification of Nonlinear Frequency Dynamics in the South Korean Power Grid Using Symbolic Regression](https://doi.org/10.1145/3861130.3861150).
+
+| (a) PySR | (b) SVISE | (c) SINDy |
+| :---: | :---: | :---: |
+| [![PySR simulation follows the initial rise, decline and late recovery in the smoothed frequency signal.](docs/figures/forward-pysr.png)](docs/figures/forward-pysr.png) | [![SVISE simulation levels off towards the end of the window. The shaded region shows the diffusion band.](docs/figures/forward-svise.png)](docs/figures/forward-svise.png) | [![SINDy simulation follows both changes in direction but underestimates the depth of the dip near 200 seconds.](docs/figures/forward-sindy.png)](docs/figures/forward-sindy.png) |
+
+**Forward simulations** (dashed red) and measurements (blue) show the angular frequency deviation (ω) over the same five-minute window in the South Korean power grid. [Reproduce the plots](docs/reproduction.md#paper-figures)
+
+## Methods
 
 The experiments identify differential equations for angular frequency deviation `ω` and phase `θ` from measurements sampled once per second. You can train on synthetic traces, supply your own recording, or evaluate the paper’s saved equations.
 
@@ -84,8 +92,32 @@ This works offline after installation, including from a source ZIP. The `restore
 
 Rescoring the empirical models requires the [South Korean recording](docs/data.md#study-recording). Repeating the pointwise comparisons also requires the [long synthetic traces](docs/data.md#long-traces-used-in-archived-comparisons). Both are separate inputs. To draw Figure 4 directly from the saved plotting values, run `python -m experiments.analysis.coefficients`. Generated tables, plots and training artifacts go under `outputs/` by default.
 
-## Development and citation
+## Development
 
 Run the base test suite with `python -m pip install -r requirements/dev.txt` followed by `python -m pytest`. The tests use small synthetic fixtures. PySR and SVISE training require their respective optional packages.
 
-Please cite the [paper](https://doi.org/10.1145/3861130.3861150) when using these experiments. Machine-readable bibliographic details are in [CITATION.cff](CITATION.cff). The included SVISE library retains its [GPLv3 license](external_libs/svise/LICENSE).
+The included SVISE library retains its [GPLv3 license](external_libs/svise/LICENSE).
+
+## Citation
+
+If you use this code or the fitted models in your research, please cite our paper.
+
+*[Data-Driven Identification of Nonlinear Frequency Dynamics in the South Korean Power Grid Using Symbolic Regression](https://doi.org/10.1145/3861130.3861150)*<br>
+Felix Wang, Maily Doan, Xinyi Wen and Benjamin Schäfer<br>
+*ACM SIGEnergy Energy Informatics Review* 6(3), 257–268 (2026). [[PDF](https://dl.acm.org/doi/pdf/10.1145/3861130.3861150)] [[CITATION.cff](CITATION.cff)]
+
+```bibtex
+@article{Wang2026FrequencyDynamics,
+  author  = {Wang, Felix and Doan, Maily and
+             Wen, Xinyi and Sch{\"a}fer, Benjamin},
+  title   = {Data-Driven Identification of Nonlinear Frequency Dynamics
+             in the {South Korean} Power Grid Using Symbolic Regression},
+  journal = {ACM SIGEnergy Energy Informatics Review},
+  volume  = {6},
+  number  = {3},
+  pages   = {257--268},
+  year    = {2026},
+  doi     = {10.1145/3861130.3861150},
+  url     = {https://doi.org/10.1145/3861130.3861150}
+}
+```
