@@ -1,4 +1,4 @@
-# Symbolic regression for power grid frequency dynamics
+# Symbolic Regression for Data-Driven Identification of Nonlinear Frequency Dynamics in Power Grids
 
 This is the repository for the paper [Data-Driven Identification of Nonlinear Frequency Dynamics in the South Korean Power Grid Using Symbolic Regression](https://doi.org/10.1145/3861130.3861150).
 
