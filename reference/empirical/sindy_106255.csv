@@ -1,0 +1,2 @@
+Chunk_Index,Chunk_Start_Time,Sim_RMSE_Omega,Sim_RMSE_Theta,Sim_RMSE_Total,Eq_Theta,Eq_Omega,Coeff_Const,Coeff_Theta,Coeff_Omega,Coeff_Theta2,Coeff_ThetaOmega,Coeff_Omega2
+106255,2025-08-29 05:00:00,0.008201,0.268255,0.189774,-0.002 1 + 1.026 omega + -0.001 theta omega + -0.068 omega^2,-0.004 1 + 0.062 omega + -0.003 theta omega + -0.165 omega^2,-0.0039530988933,7.4271435587e-05,0.061594960047,5.8911534938e-06,-0.0025338433325,-0.16507505373

@@ -1,0 +1,8 @@
+-r ../requirements.txt
+torch==2.2.2
+torchsde==0.2.6
+gpytorch==1.10
+botorch==0.8.5
+linear-operator==0.4.0
+# Run pip from the repository root. This is the modified SVISE used in the experiments.
+-e ./external_libs/svise

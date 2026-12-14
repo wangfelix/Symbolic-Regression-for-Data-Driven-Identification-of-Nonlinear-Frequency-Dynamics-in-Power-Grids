@@ -1,0 +1,4 @@
+-r ../requirements.txt
+pysr==1.5.9
+juliacall==0.9.26
+juliapkg==0.1.23

@@ -1,0 +1,14 @@
+# Python 3.11. Versions from the cluster environment for the numerical pipeline.
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.13.1
+scikit-learn==1.6.1
+pyarrow==21.0.0
+matplotlib==3.9.4
+sympy==1.14.0
+kramersmoyal==0.4.1
+tqdm==4.67.1
+# PySINDy 1.7.2 imports pkg_resources.
+setuptools<81
+pysindy==1.7.2
+derivative==0.6.3

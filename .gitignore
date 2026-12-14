@@ -1,22 +1,58 @@
-.venv
-.idea
-venv
-dataset/
-synthetic_data/*.pkl
-.venv_svise
+# Original workstation files and unpublished recordings
+/.cluster-archive/
+/dataset/
+/outputs/
 
-# Large synthetic datasets
-SVISE/synthetic_dataset_validation/synthetic_*.npy
-SVISE/synthetic_dataset_validation/synthetic_*.npz
-SVISE/synthetic_dataset_validation/synthetic_*.pkl
+# Python environments, caches and locally built extensions
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.so
+*.dylib
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.ipynb_checkpoints/
 
-# Slurm logs
-SVISE/synthetic_dataset_validation/slurm-logs-*/
+# Training artifacts and scheduler logs
+*.pkl
+*.pickle
+*.parquet
+*.npy
+*.npz
+*.pt
+*.pth
 *.out
-slurm-*.out
+*.err
+*.log
+slurm-logs*/
+pysr_tmp*/
+.julia/
 
-# System files & ZIPs
-__MACOSX/
+# Local assistant settings and instructions
+.claude/
+.claude.json
+.codex/
+.agent/
+.agents/
+.agentfiles/
+agentfiles/
+CLAUDE.md
+CLAUDE.local.md
+AGENT.md
+AGENTS.md
+AGENTS.local.md
+AGENTS.override.md
+
+# Editor and system files
+.idea/
+.vscode/
+.env
 .DS_Store
+__MACOSX/
 *.zip
-SVISE/synthetic_dataset_validation/.venv_pandas2/
+*.bak
