@@ -2,6 +2,9 @@
 
 This is the repository for the paper [Data-Driven Identification of Nonlinear Frequency Dynamics in the South Korean Power Grid Using Symbolic Regression](https://doi.org/10.1145/3861130.3861150).
 
+Felix Wang, Maily Doan, Xinyi Wen and Benjamin Schäfer<br>
+*ACM SIGEnergy Energy Informatics Review* 6(3), 257–268 (2026). [[PDF](https://dl.acm.org/doi/pdf/10.1145/3861130.3861150)] [[CITATION.cff](CITATION.cff)]
+
 | (a) PySR | (b) SVISE | (c) SINDy |
 | :---: | :---: | :---: |
 | [![PySR simulation follows the initial rise, decline and late recovery in the smoothed frequency signal.](docs/figures/forward-pysr.png)](docs/figures/forward-pysr.png) | [![SVISE simulation levels off towards the end of the window. The shaded region shows the diffusion band.](docs/figures/forward-svise.png)](docs/figures/forward-svise.png) | [![SINDy simulation follows both changes in direction but underestimates the depth of the dip near 200 seconds.](docs/figures/forward-sindy.png)](docs/figures/forward-sindy.png) |
