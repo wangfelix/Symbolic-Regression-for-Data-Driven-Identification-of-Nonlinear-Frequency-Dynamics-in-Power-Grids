@@ -6,11 +6,13 @@ This is the repository for the paper [Data-Driven Identification of Nonlinear Fr
 | :---: | :---: | :---: |
 | [![PySR simulation follows the initial rise, decline and late recovery in the smoothed frequency signal.](docs/figures/forward-pysr.png)](docs/figures/forward-pysr.png) | [![SVISE simulation levels off towards the end of the window. The shaded region shows the diffusion band.](docs/figures/forward-svise.png)](docs/figures/forward-svise.png) | [![SINDy simulation follows both changes in direction but underestimates the depth of the dip near 200 seconds.](docs/figures/forward-sindy.png)](docs/figures/forward-sindy.png) |
 
-**Forward simulations** (dashed red) and measurements (blue) show the angular frequency deviation (ω) over the same five-minute window in the South Korean power grid. [Reproduce the plots](docs/reproduction.md#paper-figures)
+**Forward simulated Trajectories** (dashed red) and measurements (blue) show the angular frequency deviation (ω) over the same five-minute window in the South Korean power grid. [Reproduce the plots](docs/reproduction.md#paper-figures)
 
 ## Methods
 
-The experiments identify differential equations for angular frequency deviation `ω` and phase `θ` from measurements sampled once per second. You can train on synthetic traces, supply your own recording, or evaluate the paper’s saved equations.
+The experiments identify differential equations for angular frequency deviation `ω` and phase `θ` from 1`Hz` power grid frequency measurement samples. You can train on synthetic traces, supply your own dataset.
+
+The table below provides links to the system identification scripts for each method, and for both empirical and synthetic datasets, along with their respective Python dependencies.
 
 | Method | Measurements | Simulations | Python dependencies |
 | --- | --- | --- | --- |
