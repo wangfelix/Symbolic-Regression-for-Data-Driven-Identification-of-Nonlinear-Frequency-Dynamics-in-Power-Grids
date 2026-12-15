@@ -94,4 +94,4 @@ print(len(omega) // 3600, "hourly windows")
 PY
 ```
 
-The [swing equation tutorial](tutorial.md#1-generate-one-hour) generates both NPZ files and a complete example CSV from the same simulation.
+The [synthetic validation tutorial](tutorial.md#1-generate-synthetic-data) generates both NPZ files and a complete example CSV from the same simulation.

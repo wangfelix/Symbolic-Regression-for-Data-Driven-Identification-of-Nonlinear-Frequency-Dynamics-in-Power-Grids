@@ -90,7 +90,7 @@ Use `python -m experiments.synthetic.generate` with the following options.
 
 ## Fit a continuous synthetic segment
 
-Use `python -m experiments.sindy.synthetic.full` or `python -m experiments.svise.synthetic.full` to fit the beginning of a trace as one segment. The [one-hour example](tutorial.md#2-recover-the-control-coefficients-with-sindy) compares the recovered drift coefficients against `ground_truth_params.json`.
+Use `python -m experiments.sindy.synthetic.full` or `python -m experiments.svise.synthetic.full` to fit the beginning of a trace as one segment. The [synthetic validation tutorial](tutorial.md#2-recover-the-control-coefficients-with-sindy) compares the coefficients in the identified equation with the values in `ground_truth_params.json`.
 
 | Argument | Applies to | Default | Effect |
 | --- | --- | --- | --- |

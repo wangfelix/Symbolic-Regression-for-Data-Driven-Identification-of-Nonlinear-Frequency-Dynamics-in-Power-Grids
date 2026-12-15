@@ -1,10 +1,10 @@
 # Run the models and reproduce the results
 
-[Install the base packages](../README.md#installation), then choose a starting point. Run the commands in the same shell from the repository root.
+Run the commands in the same shell from the repository root.
 
-- [Try the one-hour simulation](#create-synthetic-data-using-the-linear-swing-equation) to see how noise affects the identified equation.
-- [Use your own dataset](#fit-your-own-dataset) to identify equations from frequency measurements.
-- [Reproduce the synthetic results](#reproduce-the-synthetic-results) or [inspect the measurement scores](#inspect-the-measurement-results) with the base packages.
+- [Use synthetic data](#create-synthetic-data-using-the-linear-swing-equation) to validate whether PySR, SINDy and SVISE can recover coefficients of systems with known governing equations.
+- [Use your own dataset](#fit-your-own-dataset) to identify equations from empirical frequency measurements.
+- [Reproduce the synthetic results](#reproduce-the-synthetic-results) or [inspect the measurement scores](#inspect-the-measurement-results).
 
 ## Create Synthetic Data Using the Linear Swing Equation
 
@@ -18,7 +18,7 @@ $$
 \end{aligned}
 $$
 
-### 1. Generate one hour
+### 1. Generate synthetic data
 
 Simulate two trajectories from the same initial state with the Euler–Maruyama method. One includes Wiener noise and the other is noiseless. The generator also saves a CSV so you can [try the measurement scripts](#fit-your-own-dataset).
 
@@ -67,7 +67,7 @@ python -m experiments.sindy.synthetic.full --samples 3600 --sigma 0 --noiseless
 python -m experiments.sindy.synthetic.full --samples 3600 --sigma 0
 ```
 
-Compare `Coeff_Omega` and `Coeff_Theta` in the two JSON summaries under `$GRIDFREQ_OUTPUT_DIR/synthetic/sindy/full/`. The noiseless filename starts with `summary_noiseless_`.
+Open the two JSON summaries under `$GRIDFREQ_OUTPUT_DIR/synthetic/sindy/full/`. The noiseless filename starts with `summary_noiseless_`. Check whether the identified equation for `dω/dt` contains both the ω and θ terms. Compare the signs and magnitudes of `Coeff_Omega` and `Coeff_Theta` with the known control coefficients below.
 
 | Coefficient | Generating equation | Identified without noise | Identified with noise |
 | --- | ---: | ---: | ---: |
@@ -83,31 +83,29 @@ The forward simulation check flags trajectories when the magnitude of ω exceeds
 
 </details>
 
-### 3. Try PySR or SVISE on the noisy hour
+### 3. Run PySR or SVISE on noisy data
 
 <details>
 <summary>PySR</summary>
 
-Use `--noisy` throughout to run a new search on the noisy trace. The first run may download Julia packages. See [Julia setup](commands.md#julia-environment) for the pinned versions.
+Use `--noisy` throughout to run a new search on the noisy trace.
 
 ```bash
-python -m pip install -r requirements/pysr.txt
 python -m experiments.pysr.synthetic.run --minutes 60 --noisy --seed 42
 python -m experiments.pysr.aggregate --synthetic --minutes 60 --noisy
 python -m experiments.pysr.synthetic.recompute --minutes 60 --noisy
 ```
 
-Read `omega_coef` and `theta_coef` in `synthetic/pysr/noisy_60min/results_recomputed_coefs.csv` under the output directory. An empty coefficient indicates an absent term.
+Compare `omega_coef` and `theta_coef` in `synthetic/pysr/noisy_60min/results_recomputed_coefs.csv` with the known coefficients above. An empty field indicates that the identified equation omits that term.
 
 </details>
 
 <details>
 <summary>SVISE</summary>
 
-Run configuration 23 on the newly generated hour. The [saved SVISE result](#replay-the-svise-equation) uses a different realization of the Wiener process.
+Run configuration 23 on the generated data. The [saved SVISE result](#replay-the-svise-equation) uses a different realization of the Wiener process.
 
 ```bash
-python -m pip install -r requirements/svise.txt
 python -m experiments.svise.synthetic.full --combo-index 23 --run-name swing --double --seed 42
 ```
 
@@ -117,7 +115,7 @@ Open `synthetic/svise/tuning_full/swing/combo_023.json` under the output directo
 
 ### Use your own simulation
 
-If you already have [NPZ files with ω and θ](data.md#synthetic-dataset), set `GRIDFREQ_SYNTHETIC_DIR` to their directory and `GRIDFREQ_OUTPUT_DIR` to a fresh output directory. For a single hour, start with [SINDy](#2-recover-the-control-coefficients-with-sindy) or [PySR and SVISE](#3-try-pysr-or-svise-on-the-noisy-hour). Run only the commands for the traces you have.
+If you already have [NPZ files with ω and θ](data.md#synthetic-dataset), set `GRIDFREQ_SYNTHETIC_DIR` to their directory and `GRIDFREQ_OUTPUT_DIR` to a fresh output directory. For a single hour, start with [SINDy](#2-recover-the-control-coefficients-with-sindy) or [PySR and SVISE](#3-run-pysr-or-svise-on-noisy-data). Run only the commands for the traces you have.
 
 <details>
 <summary>Run the models on multiple windows</summary>
@@ -130,7 +128,7 @@ export GRIDFREQ_SYNTHETIC_DIR="$GRIDFREQ_OUTPUT_DIR/synthetic/data"
 python -m experiments.synthetic.generate --samples 7200 --seed 42
 ```
 
-Install the [dependencies](../README.md#methods) for your method. The PySR commands in step 3 process every complete hour. For SINDy or SVISE, use the corresponding pair below.
+The PySR commands in step 3 process every complete hour. For SINDy or SVISE, use the corresponding pair below.
 
 ```bash
 # SINDy
@@ -163,7 +161,7 @@ export GRIDFREQ_OUTPUT_DIR="$PWD/outputs/my-grid"
 <details>
 <summary>Use the example CSV from the simulation instead</summary>
 
-After [generating one hour](#1-generate-one-hour), use these settings in place of the block above.
+After [generating synthetic data](#1-generate-synthetic-data), use these settings in place of the block above.
 
 ```bash
 export GRIDFREQ_EMPIRICAL="$PWD/outputs/tutorial/synthetic/data/example.csv"
@@ -197,10 +195,7 @@ Open `$GRIDFREQ_OUTPUT_DIR/empirical/sindy/first/all_chunks_combined.csv`. Each 
 <details>
 <summary>PySR</summary>
 
-The first PySR run can take several minutes while Julia installs and compiles packages. See [Julia setup](commands.md#julia-environment) for the pinned versions.
-
 ```bash
-python -m pip install -r requirements/pysr.txt
 python -m experiments.pysr.empirical.run --end-chunk 4 --seed 42
 python -m experiments.pysr.aggregate
 python -m experiments.pysr.empirical.recompute
@@ -216,7 +211,6 @@ PySR searches for an expression for `dω/dt`. In `empirical/pysr/results_all_com
 Each window can take up to 10,000 epochs. Training stops early after 300 epochs without an improvement in the loss.
 
 ```bash
-python -m pip install -r requirements/svise.txt
 python -m experiments.svise.empirical.run --run-name first --end-chunk 3 --seed 42
 python -m experiments.svise.empirical.aggregate --run-name first
 ```
@@ -267,7 +261,7 @@ To process the full dataset, choose a fresh `GRIDFREQ_OUTPUT_DIR` and rerun your
 
 ## Reproduce the synthetic results
 
-SVISE and SINDy use the same [noisy hour](../reference/synthetic/noisy_hour.csv). The [PySR check](#expand-the-pysr-equations) uses noiseless trajectories and runs independently.
+SVISE and SINDy use the same [noisy trajectory](../reference/synthetic/noisy_hour.csv). The [PySR check](#expand-the-pysr-equations) uses noiseless trajectories and runs independently.
 
 ### Replay the SVISE equation
 
@@ -290,7 +284,7 @@ The coefficients match the SVISE example in the paper after rounding. The peak e
 
 ### Repeat the SINDy search
 
-Use the noisy hour saved by the SVISE replay. Run both commands in the same shell.
+Use the noisy trajectory saved by the SVISE replay. Run both commands in the same shell.
 
 ```bash
 python -m experiments.sindy.synthetic.tune_full --run-name one_hour
@@ -301,7 +295,7 @@ Match `summary_sindy.csv` to the [saved search](../reference/synthetic/sindy_hou
 
 ### Expand the PySR equations
 
-Expand the [saved noiseless equations](../reference/synthetic/fits.tar.xz) into polynomial coefficients and summarize the recorded simulation errors without Julia. For a new search on the noisy hour, use the [PySR training commands](#3-try-pysr-or-svise-on-the-noisy-hour) after the SVISE replay.
+Expand the [saved noiseless equations](../reference/synthetic/fits.tar.xz) into polynomial coefficients and summarize the recorded simulation errors. For a new search on the noisy trajectory, use the [PySR training commands](#3-run-pysr-or-svise-on-noisy-data) after the SVISE replay.
 
 ```bash
 export GRIDFREQ_OUTPUT_DIR="$PWD/outputs/reproduction"

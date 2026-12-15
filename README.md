@@ -27,7 +27,7 @@ The [command reference](docs/commands.md#training-scripts) lists the Bash argume
 
 ## Installation
 
-From the repository root, create a Python 3.11 environment and install the base packages.
+From the repository root, create a Python 3.11 environment and install the dependencies for SINDy and the analysis scripts.
 
 ```bash
 python3.11 -m venv .venv
@@ -35,11 +35,16 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The base environment supports SINDy training and analysis of the saved results for all three methods. To train PySR or SVISE, install the corresponding dependencies from the table above. The first PySR run may take several minutes while Julia downloads and compiles packages.
+To train PySR or SVISE, install the corresponding dependencies.
+
+- **PySR** `python -m pip install -r requirements/pysr.txt`
+- **SVISE** `python -m pip install -r requirements/svise.txt`
+
+The first PySR run may take several minutes while Julia downloads and compiles packages. See [Julia setup](docs/commands.md#julia-environment) for the pinned versions.
 
 ## Tutorial
 
-Start with the [one-hour example](docs/tutorial.md). Generate synthetic data from the linear swing equation and see how Wiener noise affects the coefficients SINDy identifies.
+The [synthetic validation](docs/tutorial.md) tests whether PySR, SINDy and SVISE can recover the linear swing equation and the known control coefficients used to generate the data.
 
 You can also [use your own frequency measurements](docs/tutorial.md#fit-your-own-dataset) or [reproduce the synthetic results](docs/tutorial.md#reproduce-the-synthetic-results) with the saved equations and trajectories.
 
@@ -47,7 +52,7 @@ The [results index](reference/README.md) links directly to the hyperparameters, 
 
 ## Development
 
-Run the base test suite with `python -m pip install -r requirements/dev.txt` followed by `python -m pytest`. The tests use small synthetic fixtures. PySR and SVISE training require their respective optional packages.
+Run the base test suite with `python -m pip install -r requirements/dev.txt` followed by `python -m pytest`. The tests use small synthetic fixtures.
 
 The included SVISE library retains its [GPLv3 license](external_libs/svise/LICENSE).
 
