@@ -1,0 +1,87 @@
+--- a/svise/quadrature/_unbiased_quadrature.py
++++ b/svise/quadrature/_unbiased_quadrature.py
+@@ -168,54 +168,17 @@
+         # evaluating function at quadrature nodes + monte-carlo
+         fxq = f(self.xq)
+         fmc = f(xmc)
+-
+-        # --- NaN protection: clamp NaN values to 0 so they don't poison the integral ---
+-        if torch.isnan(fxq).any():
+-            warnings.warn("NaN detected in fxq (quadrature node evaluations). Clamping to 0.")
+-            fxq = torch.nan_to_num(fxq, nan=0.0)
+-        if torch.isnan(fmc).any():
+-            warnings.warn("NaN detected in fmc (Monte-Carlo node evaluations). Clamping to 0.")
+-            fmc = torch.nan_to_num(fmc, nan=0.0)
+-
+         Iq = (fxq @ self.wq).mean()
+         Imc = fmc.mean() * (self.b - self.a)
+-
+-        # Guard Iq and Imc individually
+-        if torch.isnan(Iq):
+-            warnings.warn("Iq is NaN after computation. Setting to 0.")
+-            Iq = torch.zeros_like(Iq)
+-        if torch.isnan(Imc):
+-            warnings.warn("Imc is NaN after computation. Setting to 0.")
+-            Imc = torch.zeros_like(Imc)
+-
+         # interpolating
+         interp = BarycentricInterpolate(self.xq, fxq)
+         fip = interp(xmc)  # .to(dtype)
+         divisor = 1
+         while torch.isnan(fip).any():
+             warnings.warn("Interp is nan, reducing interp degree.")
+-            if len(self.xq[::divisor * 2]) == 0:
+-                warnings.warn("Interp degree reduction failed (array would be empty). Falling back to Iq.")
+-                # Fallback: set Iip = Iq so correction term is zero (Iip - Iq = 0)
+-                Iip = Iq
+-                break
+             divisor *= 2
+             interp = BarycentricInterpolate(self.xq[::divisor], fxq[::divisor])
+             fip = interp(xmc).to(dtype)
+-        else:
+-            # Only compute Iip from fip if the while loop completed normally (no break)
+-            Iip = fip.mean() * (self.b - self.a)
+-
+-        # Final NaN guard on Iip
+-        if torch.isnan(Iip):
+-            warnings.warn("Iip is NaN. Setting correction to zero.")
+-            Iip = Iq
+-
+-        result = Imc - self.gamma * (Iip - Iq)
+-
+-        # Ultimate fallback: if result is still NaN, return 0
+-        if torch.isnan(result):
+-            warnings.warn("Quadrature result is NaN. Returning 0.")
+-            return torch.zeros_like(result)
+-
+-        return result
++        Iip = fip.mean() * (self.b - self.a)
++        # estimating integral
++        return Imc - self.gamma * (Iip - Iq)
+--- a/svise/sde_learning/_sde_learner.py
++++ b/svise/sde_learning/_sde_learner.py
+@@ -341,8 +341,6 @@
+         train_x: Tensor = None,
+         input_labels: List[str] = None,
+         n_tau: int = 200,
+-        n_quad: int = 128,
+-        quad_percent: float = 0.8,
+     ) -> None:
+         Q_diag = torch.ones(d) * 1e-0
+         diffusion_prior = SparseDiagonalDiffusionPrior(
+@@ -382,13 +380,13 @@
+             t_span,
+             diffusion_prior=diffusion_prior,
+             model_form="GLM",
+-            n_tau=n_tau,
++            n_tau=200,
+             learn_inducing_locations=False,
+             train_x=train_t,
+             train_y=z,
+         )
+         quad_scheme = UnbiasedGaussLegendreQuad(
+-            t_span[0], t_span[1], n_quad, quad_percent=quad_percent
++            t_span[0], t_span[1], 128, quad_percent=0.8
+         )
+         likelihood = IndepGaussLikelihood(G, num_meas, measurement_noise)
+         features = SparsePolynomialFeatures(d, degree=degree, input_labels=input_labels)

@@ -1,0 +1,31 @@
+{
+  "total_chunks": 94596,
+  "eligible_chunks": 86417,
+  "stable_chunks": 79916,
+  "divergent_chunks": 6228,
+  "sim_fail_chunks": 273,
+  "omega_divergence_threshold": 0.4,
+  "sigma": 15,
+  "representation": "cubic",
+  "terms": [
+    "const",
+    "theta_coef",
+    "omega_coef",
+    "omega_theta_coef",
+    "theta2_coef",
+    "omega2_coef",
+    "theta3_coef",
+    "theta2_omega_coef",
+    "theta_omega2_coef",
+    "omega3_coef"
+  ],
+  "sim_rmse_omega_stable": {
+    "mean": 0.052307010772576094,
+    "median": 0.041318848719982204,
+    "std": 0.03808469519447222,
+    "min": 0.0028587309204262897,
+    "max": 0.3636943582488497,
+    "q25": 0.023780003410886062,
+    "q75": 0.07116018301235795
+  }
+}
