@@ -1,10 +1,10 @@
 # Identify power grid frequency dynamics
 
-Start with a system whose equations are known, or [go straight to your own recording](#fit-your-own-recording). Run the commands from the repository root in the same shell after [installing the base packages](../README.md#installation). The SINDy example uses only those packages.
+You can run the regressions on synthetic data from a system whose equations are known, or directly on [empirical recording data](#fit-your-own-recording). Run the commands from the repository root [installing all relevant packages](../README.md#installation).
 
-## Simulate the linear swing equation
+## Create Synthetic Data Using the Linear Swing Equation
 
-The [paper](https://doi.org/10.1145/3861130.3861150) uses a one-dimensional linear Kramers–Moyal model (1D-L-KM, Model 2). The phase θ is the integral of the angular frequency deviation ω. Primary control acts on ω and secondary control acts on θ.
+The [paper](https://doi.org/10.1145/3861130.3861150) uses a one-dimensional linear Kramers–Moyal model (1D-L-KM, Model 2), where the phase θ, representing the secondary control parameter, is the integral of the angular frequency deviation ω, representing the primary control parameter.
 
 $$
 \begin{aligned}
@@ -14,7 +14,7 @@ $$
 \end{aligned}
 $$
 
-Here $P_0(t)$ is the piecewise constant power mismatch and $W_t$ is a standard Wiener process. Noise enters the ω equation directly and affects θ through integration. The mismatch stays constant during the first hour. The example uses the two control coefficients reported in the paper and the forcing and noise amplitudes from the [simulation settings](../reference/synthetic/ground_truth_params.json).
+Here $P_0(t)$ is the piecewise constant power mismatch and $W_t$ is a standard Wiener process. The example uses the two control coefficients reported in the paper and the forcing and noise amplitudes from the simulation settings in [`ground_truth_params.json`](../reference/synthetic/ground_truth_params.json).
 
 | Parameter | Value in this example | Key in `ground_truth_params.json` |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Both simulations start at θ ≈ 0.049671 rad and ω ≈ −0.013826 rad/s with 
 | `synthetic_without_wiener.npz` | Simulated θ and ω with the same initial state and forcing | None |
 | `example.csv` | Noisy ω converted to frequency in Hz using $f = 60 + \omega/(2\pi)$ | Same realization as `synthetic_with_wiener.npz` |
 
-For longer simulations, the generator switches the sign of the power mismatch every six hours. The `--paper-coefficients` option changes only the two control coefficients.
+For longer simulations, the generator switches the sign of the power mismatch every six hours.
 
 ### 2. Recover the control coefficients with SINDy
 
@@ -95,11 +95,11 @@ python -m experiments.svise.synthetic.full --combo-index 23 --run-name swing --d
 
 Open `synthetic/svise/tuning_full/swing/combo_023.json` under the output directory. Compare `equations.physical_omega` and `ground_truth_comparison` with the generating equation. This hour has its own realization of the Wiener process.
 
-## Fit your own recording
+## Fit your own dataset
 
-The measurement scripts take a [1 Hz CSV or Parquet file](data.md#empirical-frequency-dataset). They compute ω from frequency in Hz and integrate it to obtain θ within each five-minute window. Start with the first four complete windows. You can run the three methods independently.
+The measurement scripts take a [1 Hz CSV or Parquet file](data.md#empirical-frequency-dataset). They compute ω from frequency in Hz and integrate it to obtain θ within each five-minute window.
 
-### 1. Choose a recording
+### 1. Choose a dataset
 
 For your own file, set the path, nominal frequency and a fresh output directory. This example uses a 50 Hz grid. For a 60 Hz grid, change `50` to `60`.
 
@@ -109,7 +109,7 @@ export GRIDFREQ_NOMINAL_HZ=50
 export GRIDFREQ_OUTPUT_DIR="$PWD/outputs/my-grid"
 ```
 
-To try the measurement scripts with the [simulated hour](#1-generate-one-hour), use the CSV from that step instead.
+To try the measurement scripts with the synthetic [simulated hour](#1-generate-one-hour), use the CSV from that step instead.
 
 ```bash
 export GRIDFREQ_EMPIRICAL="$PWD/outputs/tutorial/synthetic/data/example.csv"

@@ -1,11 +1,10 @@
 # Dataset formats
 
-Choose the format that matches the quantities you have. All three methods use one sample per second.
 
 | Your data | File format | Pipeline |
 | --- | --- | --- |
-| Frequency measurements in Hz | CSV or Parquet with timestamps | [Fit a recording](tutorial.md#fit-your-own-recording) |
-| Simulated angular frequency deviation and phase | NumPy NPZ with two arrays | [Fit simulated data](reproduction.md#fit-models-to-generated-data) |
+| Frequency measurements in Hz | CSV or Parquet with timestamps | [Fit an empirical dataset](tutorial.md#fit-your-own-recording) |
+| Simulated angular frequency deviation and phase | NumPy NPZ with two arrays | [Fit a synthetic dataset](reproduction.md#fit-models-to-generated-data) |
 
 ## Empirical Frequency Dataset
 

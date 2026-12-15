@@ -1,6 +1,6 @@
 # Command-line reference
 
-Run commands from the repository root with the [environment for your method](../README.md#installation) active. Add `--help` to a command to display its options. For a first run, follow the [swing equation tutorial](tutorial.md) or [fit your own recording](tutorial.md#fit-your-own-recording).
+This file lists all available run commands for the various scripts. Add `--help` to a command to display its options.
 
 ## Training scripts
 
@@ -15,7 +15,7 @@ The examples in the last column select the first **four** five-minute windows. W
 | SVISE | [Measurements](../experiments/svise/empirical/run.py) | `python -m experiments.svise.empirical.run --run-name first --end-chunk 3` |
 | SVISE | [Simulation](../experiments/svise/synthetic/run.py) | `python -m experiments.svise.synthetic.run --run-name first --end-chunk 3` |
 
-### Shared options
+### Shared Arguments
 
 | Argument | Applies to | Default | Effect |
 | --- | --- | --- | --- |
@@ -139,7 +139,7 @@ Each method accepts several indices after `--chunks`. Alternatively, `--best K` 
 
 For each method, replace `.run` with `.tune` to search configurations. Use `--combo-index N` for a single zero-based configuration and `--run-name NAME` to group results. Measurement searches draw from windows starting between 09:00 inclusive and 10:00 exclusive. Synthetic searches support `--minutes 5` and `--minutes 60`.
 
-Run `python -m experiments.sindy.empirical.tune --help` for an example. See the [Slurm guide](../slurm/README.md) to distribute configurations across jobs.
+Run `python -m experiments.sindy.empirical.tune --help` for an example.
 
 ## Julia environment
 
@@ -153,5 +153,3 @@ cp requirements/julia/*.toml "$PYTHON_JULIAPKG_PROJECT/"
 julia --project="$PYTHON_JULIAPKG_PROJECT" -e 'using Pkg; Pkg.instantiate()'
 export PYTHON_JULIAPKG_OFFLINE=yes
 ```
-
-The first installation needs network access to the registries and packages. The lockfile includes SymbolicRegression.jl, Bumper and LoopVectorization.
