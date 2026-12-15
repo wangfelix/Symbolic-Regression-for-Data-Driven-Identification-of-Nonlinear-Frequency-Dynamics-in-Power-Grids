@@ -3,7 +3,7 @@
 This is the repository for the paper [Data-Driven Identification of Nonlinear Frequency Dynamics in the South Korean Power Grid Using Symbolic Regression](https://doi.org/10.1145/3861130.3861150).
 
 Felix Wang, Maily Doan, Xinyi Wen and Benjamin Schäfer<br>
-*ACM SIGEnergy Energy Informatics Review* 6(3), 257–268 (2026). [[PDF](https://dl.acm.org/doi/pdf/10.1145/3861130.3861150)] [[CITATION.cff](CITATION.cff)]
+*ACM SIGEnergy Energy Informatics Review* 6(3), 257–268 (2026). [[PDF](https://dl.acm.org/doi/pdf/10.1145/3861130.3861150)]
 
 | (a) PySR | (b) SVISE | (c) SINDy |
 | :---: | :---: | :---: |
@@ -56,7 +56,7 @@ The included SVISE library retains its [GPLv3 license](external_libs/svise/LICEN
 Data-Driven Identification of Nonlinear Frequency Dynamics in the South Korean Power Grid Using Symbolic Regression<br>
 
 Felix Wang, Maily Doan, Xinyi Wen and Benjamin Schäfer<br>
-*ACM SIGEnergy Energy Informatics Review* 6(3), 257–268 (2026). [[DOI](https://doi.org/10.1145/3861130.3861150)] [[PDF](https://dl.acm.org/doi/pdf/10.1145/3861130.3861150)] [[CITATION.cff](CITATION.cff)]
+*ACM SIGEnergy Energy Informatics Review* 6(3), 257–268 (2026). [[DOI](https://doi.org/10.1145/3861130.3861150)] [[PDF](https://dl.acm.org/doi/pdf/10.1145/3861130.3861150)]
 
 ```bibtex
 @article{Wang2026FrequencyDynamics,
