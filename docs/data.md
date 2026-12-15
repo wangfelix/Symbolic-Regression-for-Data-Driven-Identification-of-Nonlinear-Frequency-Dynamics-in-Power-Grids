@@ -3,8 +3,8 @@
 
 | Your data | File format | Pipeline |
 | --- | --- | --- |
-| Frequency measurements in Hz | CSV or Parquet with timestamps | [Fit an empirical dataset](tutorial.md#fit-your-own-recording) |
-| Simulated angular frequency deviation and phase | NumPy NPZ with two arrays | [Fit a synthetic dataset](reproduction.md#fit-models-to-generated-data) |
+| Frequency measurements in Hz | CSV or Parquet with timestamps | [Use your own measurements](tutorial.md#fit-your-own-dataset) |
+| Simulated angular frequency deviation and phase | NumPy NPZ with two arrays | [Use your own simulation](tutorial.md#use-your-own-simulation) |
 
 ## Empirical Frequency Dataset
 

@@ -37,39 +37,13 @@ python -m pip install -r requirements.txt
 
 The base environment supports SINDy training and analysis of the saved results for all three methods. To train PySR or SVISE, install the corresponding dependencies from the table above. The first PySR run may take several minutes while Julia downloads and compiles packages.
 
-## Reproduce the synthetic experiments
+## Tutorial
 
-The [synthetic tutorial](docs/tutorial.md#simulate-the-linear-swing-equation) starts with the linear swing equation (1D-L-KM). You can compare the control coefficients in each identified equation with the values used to generate the data.
+Start with the [one-hour example](docs/tutorial.md). Generate synthetic data from the linear swing equation and see how Wiener noise affects the coefficients SINDy identifies.
 
-$$
-\begin{aligned}
-  \mathrm{d}\theta_t &= \omega_t\,\mathrm{d}t,\\
-  \mathrm{d}\omega_t &= \left(-9.07 \times 10^{-3}\omega_t - 1.52 \times 10^{-5}\theta_t + P_0(t)\right)\mathrm{d}t
-                         + \epsilon\,\mathrm{d}W_t.
-\end{aligned}
-$$
+You can also [use your own frequency measurements](docs/tutorial.md#fit-your-own-dataset) or [reproduce the synthetic results](docs/tutorial.md#reproduce-the-synthetic-results) with the saved equations and trajectories.
 
-Generate one hour with the Euler–Maruyama method at a one-second time step. Both traces use the same power mismatch $P_0$ and initial state. Run SINDy first on the noiseless trace and then on the trace with Wiener noise.
-
-```bash
-export GRIDFREQ_OUTPUT_DIR="$PWD/outputs/quickstart"
-export GRIDFREQ_SYNTHETIC_DIR="$GRIDFREQ_OUTPUT_DIR/synthetic/data"
-python -m experiments.synthetic.generate --paper-coefficients --samples 3600 --seed 42
-python -m experiments.sindy.synthetic.full --samples 3600 --sigma 0 --noiseless
-python -m experiments.sindy.synthetic.full --samples 3600 --sigma 0
-```
-
-Compare `Coeff_Omega` and `Coeff_Theta` in the two summaries under `outputs/quickstart/synthetic/sindy/full/`. On the noiseless trace, SINDy recovers both coefficients within 0.5%. Both simulations exceed the 0.4 rad/s peak cutoff, so the summaries label them `diverged`. The [tutorial](docs/tutorial.md#2-recover-the-control-coefficients-with-sindy) explains the cutoff and shows how to fit PySR and SVISE to the same noisy hour.
-
-The [synthetic reproduction guide](docs/reproduction.md) shows how to replay the SVISE equation, repeat the SINDy parameter search, expand the PySR equations and train all three methods on generated data.
-
-## Use your own dataset
-
-Check the [required data formats](docs/data.md), then follow the [measurement tutorial](docs/tutorial.md#fit-your-own-recording) to load a CSV or Parquet file, fit models and compare their simulation errors. You can also try the full pipeline with the generated example CSV. For larger experiments, see [running on Slurm](slurm/README.md).
-
-## Published runs
-
-The [run records](reference/README.md) include hyperparameter searches, identified equations and performance metrics for PySR, SINDy and SVISE. You can inspect the results directly or print the saved scores with `python -m experiments.analysis.table --with-baselines`.
+The [results index](reference/README.md) links directly to the hyperparameters, identified equations and performance scores for all three methods.
 
 ## Development
 

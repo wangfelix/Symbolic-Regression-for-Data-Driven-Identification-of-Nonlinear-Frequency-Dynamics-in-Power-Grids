@@ -79,7 +79,7 @@ Use `python -m experiments.synthetic.generate` with the following options.
 | --- | --- | --- |
 | `--samples N` | `2592000` | Generate N one-second samples per trace, with a minimum of 300. |
 | `--seed N` | `42` | Set the simulation seed. |
-| `--paper-coefficients` | Off | Use the [published control coefficients](tutorial.md#simulate-the-linear-swing-equation) with the saved forcing and noise amplitudes. Use this flag on its own without `--sigma` or `--estimate`. |
+| `--paper-coefficients` | Off | Use the [published control coefficients](tutorial.md#create-synthetic-data-using-the-linear-swing-equation) with the saved forcing and noise amplitudes. Use this flag on its own without `--sigma` or `--estimate`. |
 | `--sigma N` | `60` | Select parameter estimates for detrending widths 0, 15 or 60. With `--estimate`, use any nonnegative integer. |
 | `--estimate` | Off | Estimate Model 2 coefficients from your measurement series. |
 | `--data-path FILE` | Configured recording | Select a recording for `--estimate`. |
@@ -121,11 +121,11 @@ The following modules use the same `python -m experiments.` prefix as the traini
 | `analysis.recording` | `--date YYYY-MM-DD`, `--lag-minutes N` and `--data FILE` are optional. | Plot the frequency profile, density and autocorrelation. |
 | `analysis.forward` or `analysis.preprocessing` | `--run-name NAME --chunk N` | Compare simulated trajectories for a measurement window. Use `--fit-dir DIR` instead of `--run-name` for separate `<method>_<index>.csv` files. |
 | `analysis.coefficients` | `--from-run NAME` or `--csv FILE` | Compare coefficient magnitudes from identified equations or a [summary table](../reference/empirical/coefficients.csv). |
-| `restore` | `--dataset empirical` or `--dataset synthetic`, optionally `--method pysr`, `sindy` or `svise` | Extract [identified equations and scores](../reference/README.md#individual-window-results). Defaults to all three methods on measurements. |
+| `restore` | `--dataset empirical` or `--dataset synthetic`, optionally `--method pysr`, `sindy` or `svise` | Extract [identified equations and scores](../reference/README.md). Defaults to all three methods on measurements. |
 
 ### Plot simulated trajectories
 
-Check the [stability counts](tutorial.md#6-compare-the-results) before choosing a window. The `best_chunks` ranking uses training errors and can include trajectories that exceed the stability limit. Replace `N` with the zero-based window index. These modules use the same measurement input and output directory as the training commands.
+Check the [stability counts](tutorial.md#compare-the-results) before choosing a window. The `best_chunks` ranking uses training errors and can include trajectories that exceed the stability limit. Replace `N` with the zero-based window index. These modules use the same measurement input and output directory as the training commands.
 
 | Module | Window selection | Other options |
 | --- | --- | --- |
