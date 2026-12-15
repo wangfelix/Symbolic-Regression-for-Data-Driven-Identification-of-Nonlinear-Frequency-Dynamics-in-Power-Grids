@@ -47,7 +47,7 @@ Both simulations start at θ ≈ 0.049671 rad and ω ≈ −0.013826 rad/s with 
 
 | File | Signal | Wiener noise |
 | --- | --- | --- |
-| `synthetic_with_wiener.npz` | [Simulated θ and ω](data.md#simulated-trajectories) | Independent Wiener increments in the ω equation |
+| `synthetic_with_wiener.npz` | [Simulated θ and ω](data.md#synthetic-dataset) | Independent Wiener increments in the ω equation |
 | `synthetic_without_wiener.npz` | Simulated θ and ω with the same initial state and forcing | None |
 | `example.csv` | Noisy ω converted to frequency in Hz using $f = 60 + \omega/(2\pi)$ | Same realization as `synthetic_with_wiener.npz` |
 
@@ -97,7 +97,7 @@ Open `synthetic/svise/tuning_full/swing/combo_023.json` under the output directo
 
 ## Fit your own recording
 
-The measurement scripts take a [1 Hz CSV or Parquet file](data.md#frequency-measurements). They compute ω from frequency in Hz and integrate it to obtain θ within each five-minute window. Start with the first four complete windows. You can run the three methods independently.
+The measurement scripts take a [1 Hz CSV or Parquet file](data.md#empirical-frequency-dataset). They compute ω from frequency in Hz and integrate it to obtain θ within each five-minute window. Start with the first four complete windows. You can run the three methods independently.
 
 ### 1. Choose a recording
 

@@ -72,7 +72,7 @@ export GRIDFREQ_SYNTHETIC_DIR="$GRIDFREQ_OUTPUT_DIR/synthetic/data"
 python -m experiments.synthetic.generate --samples 7200 --seed 42
 ```
 
-Two hours give 24 five-minute windows or two hourly windows. Use a fresh directory for each generated dataset. The [input format](data.md#simulated-trajectories) also supports your own simulated trajectories.
+Two hours give 24 five-minute windows or two hourly windows. Use a fresh directory for each generated dataset. The [input format](data.md#synthetic-dataset) also supports your own simulated trajectories.
 
 The examples below fit the first four five-minute windows of the noisy trajectory. They use shorter training budgets for PySR and SVISE. Remove `--niter` and `--epochs` to use the standard budgets.
 

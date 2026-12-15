@@ -7,7 +7,7 @@ Choose the format that matches the quantities you have. All three methods use on
 | Frequency measurements in Hz | CSV or Parquet with timestamps | [Fit a recording](tutorial.md#fit-your-own-recording) |
 | Simulated angular frequency deviation and phase | NumPy NPZ with two arrays | [Fit simulated data](reproduction.md#fit-models-to-generated-data) |
 
-## Frequency measurements
+## Empirical Frequency Dataset
 
 A CSV needs a header and two columns named `timestamp` and `freq`. These are the first three rows of a 50 Hz example.
 
@@ -44,7 +44,7 @@ A five-minute window needs 300 valid samples. Windows start on clock boundaries 
 - If a quality flag marks an unreliable measurement, replace its `freq` value with `NaN` before export. After interpolation, finite values receive `QI = 0` and remaining gaps receive `QI = 2`.
 - Windows with fewer than 300 valid samples are skipped. The [training scripts](commands.md) use the resulting window indices.
 
-### Check a recording
+### Dataset check
 
 ```bash
 python -m experiments.empirical.inspect_data --data recording.csv
@@ -52,7 +52,7 @@ python -m experiments.empirical.inspect_data --data recording.csv
 
 Replace `recording.csv` with your CSV or Parquet path. The inspector prints the number of complete windows before and after interpolation. Fitting requires at least one complete window. The separate 09:00–09:59 count is the pool for hyperparameter tuning.
 
-## Simulated trajectories
+## Synthetic Dataset
 
 Set `GRIDFREQ_SYNTHETIC_DIR` to the directory containing the NPZ files. Its default is `$GRIDFREQ_OUTPUT_DIR/synthetic/data/`, with `GRIDFREQ_OUTPUT_DIR` defaulting to `outputs/`. Supply the file for the input selected by your command.
 
@@ -60,7 +60,7 @@ Set `GRIDFREQ_SYNTHETIC_DIR` to the directory containing the NPZ files. Its defa
 | --- | --- |
 | `synthetic_with_wiener.npz` | Trajectory with Wiener noise |
 | `synthetic_without_wiener.npz` | Noiseless trajectory |
-| `ground_truth_params.json` | Optional coefficients for comparisons against a known Model 2 system |
+| `ground_truth_params.json` | 1D-L-KM (Model 2) parameters used to generate the trajectories |
 
 Each NPZ contains two equal-length, one-dimensional arrays of finite real numbers. Both start at the same instant, with one second between samples. Store the values as floating-point arrays to retain precision during smoothing.
 
@@ -69,9 +69,16 @@ Each NPZ contains two equal-length, one-dimensional arrays of finite real number
 | `omega` | Angular frequency deviation | rad/s |
 | `theta` | Phase | rad |
 
-For example, save arrays from a simulation with `np.savez("synthetic_with_wiener.npz", omega=omega, theta=theta)`. The first sample begins the first window. Five-minute windows use 300 samples and hourly windows use 3,600. Any incomplete final window is dropped. A constant or nearly constant noiseless window may be skipped by SINDy and SVISE.
+For example, save arrays from a simulation with `np.savez("synthetic_with_wiener.npz", omega=omega, theta=theta)`. The first sample begins the first window. Five-minute windows use 300 samples and hourly windows use 3,600. Any incomplete final window is dropped. A constant or nearly constant noiseless window may be skipped.
 
-To compare recovered coefficients with your own simulation, use the [Model 2 parameter file](../reference/synthetic/ground_truth_params.json) as a template. Include `c_1`, `c_2_decay`, `c_2` and `Delta_P`, with `c_2 = c_1 × c_2_decay`. If the file is absent, coefficient comparisons use the bundled Model 2 values.
+### Compare identified coefficients with simulation inputs
+
+The comparison scripts check how closely the coefficients in the identified equation match the 1D-L-KM parameters you used to generate the trajectories. These simulation inputs are the ground truth for your synthetic dataset.
+
+- **If you use the provided generator [generate.py](../experiments/synthetic/generate.py)**, it saves `ground_truth_params.json` alongside the NPZ files automatically. This also applies when you use [`--estimate`](commands.md#generate-synthetic-inputs) to estimate the parameters from your own measurements.
+- **If you use your own simulator**, copy the [parameter template](../reference/synthetic/ground_truth_params.json) to `$GRIDFREQ_SYNTHETIC_DIR/ground_truth_params.json`. Enter the values of `c_1`, `c_2_decay`, `c_2` and `Delta_P` used in your simulation, with `c_2 = c_1 × c_2_decay`. If you omit the file, the scripts use the parameters we estimated from South Korean grid measurements as the reference.
+
+For example, if you simulated with `c_1 = -0.01`, the JSON entry is `"c_1": -0.01`. If SINDy identifies an ω coefficient of `-0.009`, the relative error is 10%.
 
 ### Check a trajectory
 
