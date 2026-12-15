@@ -1,4 +1,4 @@
-"""Reconstruct the daily profile, density and autocorrelation in Figure 1."""
+"""Plot the daily grid frequency profile, probability density and autocorrelation."""
 
 import argparse
 import json
@@ -118,17 +118,23 @@ def plot_density(points, pdf, summary, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", help="Recording to analyze")
-    parser.add_argument("--date", default="2024-09-01", help="Day for the profile (YYYY-MM-DD)")
-    parser.add_argument("--lag-minutes", type=int, default=120)
+    parser.add_argument("--date", help="Day for the profile (YYYY-MM-DD, default first valid day)")
+    parser.add_argument(
+        "--lag-minutes", type=int, help="Maximum lag in minutes (default up to 120)"
+    )
     args = parser.parse_args()
     frequency = read_recording(args.data)["freq"]
-    start = pd.Timestamp(args.date).normalize()
-    # The paper panel includes the sample at the next midnight.
+    if frequency.first_valid_index() is None:
+        parser.error("The recording contains no valid frequency measurements.")
+    start = pd.Timestamp(args.date or frequency.first_valid_index()).normalize()
+    # Include the sample at the next midnight to complete the daily profile.
     daily = frequency.loc[start : start + pd.Timedelta(days=1)]
     if not daily.notna().any():
         parser.error("Choose a --date with readings in your recording.")
     hours = (daily.index - start).total_seconds() / 3600
     values = frequency.dropna().to_numpy()
+    if args.lag_minutes is None:
+        args.lag_minutes = min(120, (len(values) - 2) // 60)
     if not 0 < args.lag_minutes * 60 <= len(values) - 2:
         parser.error("Select a positive --lag-minutes shorter than the recording.")
     acf = autocorrelation(values, args.lag_minutes * 60)

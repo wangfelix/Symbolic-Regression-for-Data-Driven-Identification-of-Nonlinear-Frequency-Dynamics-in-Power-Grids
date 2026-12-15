@@ -26,7 +26,7 @@ def combine(directory, destination):
     df = df.sort_values("loss", kind="stable").drop_duplicates("chunk_id").sort_values("chunk_id")
     destination.parent.mkdir(exist_ok=True, parents=True)
     df.to_csv(destination, index=False)
-    print(f"Saved {len(df)} distinct chunks from {rows} fits to {destination}")
+    print(f"Saved {len(df)} distinct windows from {rows} input rows to {destination}")
     if not df.empty:
         missing = int(df.chunk_id.max() - df.chunk_id.min() + 1 - len(df))
         print(f"Missing IDs within the observed range: {missing}")

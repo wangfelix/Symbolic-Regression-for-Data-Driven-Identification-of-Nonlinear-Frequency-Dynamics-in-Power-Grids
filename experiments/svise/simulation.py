@@ -1,4 +1,4 @@
-"""Reconstruct the scaled integrator used for windowed SVISE fits."""
+"""Simulate the equation SVISE identified for each window in scaled coordinates."""
 
 import math
 

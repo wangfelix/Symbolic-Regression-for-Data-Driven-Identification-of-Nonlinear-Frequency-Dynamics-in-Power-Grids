@@ -1,4 +1,4 @@
-"""PySR on simulated traces. The archived runs used the noiseless input."""
+"""PySR on simulated traces, using noiseless input by default."""
 
 from experiments.paths import OUTPUT
 

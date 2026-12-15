@@ -1,4 +1,4 @@
-"""Common random search with the original grid order and derivative RMSE objective."""
+"""Random hyperparameter search with derivative RMSE as the objective."""
 
 import json
 import math
@@ -116,7 +116,7 @@ def tune(args, chunks, prepare, sigmas, directory):
                 num_total=len(chunks),
             )
     if not best:
-        raise RuntimeError(f"No successful fits. See {output}")
+        raise RuntimeError(f"No configurations produced a valid score. See {output}")
     best.update(n_combos_evaluated=tested, seed=args.seed, niterations=args.niter)
     name = f"combo_{idx:03d}.json" if idx is not None else "best_hyperparams.json"
     (folder / name).write_text(json.dumps(best, indent=2) + "\n")

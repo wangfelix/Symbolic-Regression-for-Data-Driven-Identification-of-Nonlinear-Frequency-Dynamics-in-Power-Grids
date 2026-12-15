@@ -2,6 +2,7 @@
 
 import io
 import json
+from argparse import Namespace
 
 import numpy as np
 import pandas as pd
@@ -9,6 +10,7 @@ import pytest
 from scipy.stats import gaussian_kde
 
 from experiments import scoring
+from experiments.analysis import windows
 from experiments.analysis.recording import autocorrelation, density
 from experiments.analysis.table import compare, reference_scores
 from experiments.paths import REFERENCE
@@ -27,6 +29,39 @@ from experiments.svise.equations import scaled_drift, unscale_equation
 from experiments.svise.physical import coefficients
 from experiments.svise.simulation import simulate_ode
 from experiments.synthetic.compare_drift import compute_km_drift, compute_rmse_drift
+
+
+def test_window_fits_from_a_named_run_or_individual_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(windows, "OUTPUT", tmp_path)
+    args = Namespace(chunk=1, run_name="first", fit_dir=None)
+    rows = pd.DataFrame({"chunk_id": [0, 1], "equation": ["x0", "x1"]})
+    folder = tmp_path / "empirical/pysr"
+    folder.mkdir(parents=True)
+    rows.to_csv(folder / "results_all_combined.csv", index=False)
+    assert windows.model_row("pysr", args).equation == "x1"
+    args.run_name, args.fit_dir = None, tmp_path
+    table = tmp_path / "pysr_1.csv"
+    rows.iloc[[1]].to_csv(table, index=False)
+    assert windows.model_row("pysr", args).equation == "x1"
+    rows.iloc[[0]].to_csv(table, index=False)
+    with pytest.raises(ValueError, match="Expected one row"):
+        windows.model_row("pysr", args)
+    rows.iloc[[1, 1]].to_csv(table, index=False)
+    with pytest.raises(ValueError, match="Expected one row"):
+        windows.model_row("pysr", args)
+
+
+def test_simulation_rejects_mismatched_times(tmp_path, monkeypatch):
+    monkeypatch.setattr(windows, "OUTPUT", tmp_path)
+    args = Namespace(chunk=0, run_name="first", fit_dir=None)
+    for method, time in (("sindy", "09:00:00"), ("svise", "09:05:00")):
+        folder = tmp_path / "empirical" / method / "first"
+        folder.mkdir(parents=True)
+        pd.DataFrame({"Chunk_Index": [0], "Chunk_Start_Time": [f"2024-01-01 {time}"]}).to_csv(
+            folder / "all_chunks_combined.csv", index=False
+        )
+    with pytest.raises(ValueError, match="different start times"):
+        windows.simulate_window(args)
 
 
 @pytest.mark.parametrize("size", [301, 2**18 + 128])

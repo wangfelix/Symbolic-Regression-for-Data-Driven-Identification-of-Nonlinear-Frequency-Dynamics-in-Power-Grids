@@ -72,14 +72,14 @@ def make_6term_rhs(c0, c1, c2, c3, c4, c5):
 
 
 def make_expression_rhs(equation):
-    """Use the complete fitted expression, including products of degree four."""
+    """Use the complete identified equation, including products of degree four."""
     drift = pysr_expr_to_func(equation)
 
     def rhs(t, y):
         th, om = y
         dw = drift(th, om)
         if not math.isfinite(dw):
-            raise FloatingPointError("Nonfinite drift in fitted equation")
+            raise FloatingPointError("Nonfinite drift in identified equation")
         return [om, dw]
 
     return rhs

@@ -5,8 +5,8 @@ Reads the equation from a SINDy results CSV, re-simulates the ODE from initial
 conditions, and plots against the empirical + smoothed data for visual comparison.
 
 Usage:
-    python -m experiments.sindy.empirical.plot --run-name study --best 10
-    python -m experiments.sindy.empirical.plot --run-name study --chunks 1234 5678
+    python -m experiments.sindy.empirical.plot --run-name first --best 10
+    python -m experiments.sindy.empirical.plot --run-name first --chunks 0 1
 """
 
 import argparse

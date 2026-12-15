@@ -10,7 +10,7 @@ from experiments.paths import SYNTHETIC
 
 
 def trace_path(noisy=True):
-    """The long cluster trace can be supplied separately via GRIDFREQ_SYNTHETIC_DIR."""
+    """Select the noisy or noiseless trace in GRIDFREQ_SYNTHETIC_DIR."""
     return str(
         SYNTHETIC / ("synthetic_with_wiener.npz" if noisy else "synthetic_without_wiener.npz")
     )
@@ -25,17 +25,21 @@ def load_trace(path):
         )
     if path.suffix == ".npz":
         with np.load(path, allow_pickle=False) as arrays:
+            if not {"omega", "theta"}.issubset(arrays.files):
+                raise ValueError("An NPZ trace needs arrays named 'omega' and 'theta'.")
             omega, theta = arrays["omega"], arrays["theta"]
     elif path.suffix in {".pkl", ".pickle"}:
-        # Only for trusted legacy DataFrames, never required for newly generated traces.
+        # Only load pickle files from a trusted source.
         data = pd.read_pickle(path)
         if isinstance(data, np.ndarray):
             data = pd.DataFrame(data, columns=["omega", "theta"])
         omega, theta = data["omega"].to_numpy(), data["theta"].to_numpy()
     else:
-        raise ValueError(f"Expected an NPZ or legacy pickle, got {path}")
+        raise ValueError(f"Expected an NPZ trace or a pickle file, got {path}")
     if omega.ndim != 1 or omega.shape != theta.shape or not len(omega):
         raise ValueError("omega and theta must be nonempty 1D arrays of equal length.")
+    if any(array.dtype.kind not in "iuf" for array in (omega, theta)):
+        raise ValueError("omega and theta must contain real numbers.")
     if not (np.isfinite(omega).all() and np.isfinite(theta).all()):
         raise ValueError("Synthetic traces must have finite values in omega and theta.")
     return omega, theta
@@ -75,7 +79,7 @@ def prepare_synthetic_chunk(chunk, dt=1.0, sigma=0):
 
 
 def parameters_path():
-    """Use a trace's own parameters when present, otherwise the archived study values."""
+    """Use the parameters alongside a trace, defaulting to the Model 2 coefficients."""
     from experiments.paths import REFERENCE
 
     path = SYNTHETIC / "ground_truth_params.json"

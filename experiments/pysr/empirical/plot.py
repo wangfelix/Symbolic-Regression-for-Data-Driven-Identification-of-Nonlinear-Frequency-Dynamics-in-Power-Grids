@@ -9,8 +9,8 @@ trained on-the-fly for that chunk using the tuned hyperparameters.
 
 Usage:
     python -m experiments.pysr.empirical.plot --best 50
-    python -m experiments.pysr.empirical.plot --chunks 1234 5678
-    python -m experiments.pysr.empirical.plot --chunks 98237 --train-missing
+    python -m experiments.pysr.empirical.plot --chunks 0 1
+    python -m experiments.pysr.empirical.plot --chunks 2 --train-missing
     python -m experiments.pysr.empirical.plot --best 20 --csv /path/to/results.csv
 """
 

@@ -1,11 +1,9 @@
-"""Redraw the three published forward simulations for window 106255."""
-
-import argparse
+"""Compare PySR, SVISE and SINDy trajectories with a five-minute frequency recording."""
 
 import numpy as np
 import pandas as pd
 
-from experiments.analysis.windows import model_row, paper_window
+from experiments.analysis.windows import model_row, simulate_window, window_args
 from experiments.paths import OUTPUT
 from experiments.pysr.empirical import plot as pysr
 from experiments.sindy.empirical import plot as sindy
@@ -13,12 +11,12 @@ from experiments.svise.empirical import plot as svise
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    index = 106255
-    t, start, raw, smoothed, sim_sindy, sim_svise, sv = paper_window(index)
-    row = model_row("pysr", index)
+    args = window_args(__doc__)
+    index = args.chunk
+    row = model_row("pysr", args)
+    t, start, raw, smoothed, sim_sindy, sim_svise, sv = simulate_window(args)
     if pd.Timestamp(row.t_start) != start:
-        raise ValueError("The PySR example belongs to a different window.")
+        raise ValueError("PySR identified this equation for a different window.")
     _, sim_pysr = pysr.simulate_chunk(
         t, smoothed[0], smoothed[0], pysr.pysr_expr_to_func(row.equation)
     )

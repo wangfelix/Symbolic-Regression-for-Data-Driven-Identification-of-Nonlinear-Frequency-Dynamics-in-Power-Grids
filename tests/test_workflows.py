@@ -43,6 +43,7 @@ def test_quick_start_on_50_hz_grid(tmp_path):
     directory = tmp_path / "synthetic" / "data"
     frame = pd.read_csv(directory / "example.csv")
     assert len(frame) == 7200
+    assert json.loads((directory / "ground_truth_params.json").read_text())["nominal_freq_hz"] == 50
     with np.load(directory / "synthetic_with_wiener.npz", allow_pickle=False) as arrays:
         np.testing.assert_allclose(frame.freq, 50 + arrays["omega"] / (2 * np.pi), atol=1e-12)
     duplicate = run_module(
@@ -50,7 +51,12 @@ def test_quick_start_on_50_hz_grid(tmp_path):
     )
     assert duplicate.returncode and "--overwrite" in duplicate.stderr
     report = run_module(tmp_path, "empirical.inspect_data")
-    assert "24" in report.stdout.split("After study preprocessing")[1]
+    assert "24" in report.stdout.split("After interpolation and quality flag updates")[1]
+    run_module(tmp_path, "analysis.recording")
+    stats = json.loads((tmp_path / "figures/recording/summary.json").read_text())
+    assert stats["date"] == "2024-01-01"
+    assert stats["lag_minutes"] == 119
+    assert stats["mean"] == pytest.approx(frame.freq.mean())
     for dataset in ["synthetic", "empirical"]:
         command = f"sindy.{dataset}"
         run_module(tmp_path, command + ".run", "--run-name", "demo", "--end-chunk", "3")
@@ -66,6 +72,50 @@ def test_quick_start_on_50_hz_grid(tmp_path):
         assert summary["stable_chunks"] > 0
         assert np.isfinite(summary["sim_rmse_omega_stable"]["mean"])
         assert len(pd.read_csv(folder / "demo" / "all_chunks_combined.csv")) == 4
+
+
+def test_swing_equation_tutorial(tmp_path):
+    run_module(
+        tmp_path,
+        "synthetic.generate",
+        "--paper-coefficients",
+        "--samples",
+        "3600",
+        "--seed",
+        "42",
+        "--example-csv",
+    )
+    root = tmp_path / "synthetic"
+    params = json.loads((root / "data/ground_truth_params.json").read_text())
+    assert params["source"] == "paper_coefficients"
+    assert params["n_5min_chunks"] == 12
+    assert params["c_1"] == -9.07e-3
+    assert params["c_2"] == -1.52e-5
+    for args in (["--noiseless"], []):
+        run_module(tmp_path, "sindy.synthetic.full", "--samples", "3600", "--sigma", "0", *args)
+    summaries = [json.loads(p.read_text()) for p in (root / "sindy/full").glob("summary_*.json")]
+    fits = {s["config"]["dataset"]: s for s in summaries}
+    for dataset, expected in {
+        "synthetic_without_wiener": (-9.10376e-3, -1.52694e-5),
+        "synthetic_with_wiener": (-4.04986e-3, -8.58181e-6),
+    }.items():
+        fit = fits[dataset]
+        assert fit["config"]["n_samples"] == 3600
+        assert fit["config"]["sigma"] == 0
+        assert "theta" in fit["equations"]["d_omega_dt"]
+        for term, param, value in zip(["Coeff_Omega", "Coeff_Theta"], ["c_1", "c_2"], expected):
+            comparison = fit["ground_truth_comparison"][term]
+            assert comparison["ground_truth"] == params[param]
+            assert comparison["sindy_value"] == pytest.approx(value, rel=1e-5)
+        assert fit["forward_simulation"]["status"] == "diverged"
+    assert not list(tmp_path.rglob("*.png"))
+
+
+@pytest.mark.parametrize("args", [["--sigma", "15"], ["--estimate"]])
+def test_paper_coefficients_exclude_other_parameter_sources(tmp_path, args):
+    result = run_module(tmp_path, "synthetic.generate", "--paper-coefficients", *args, check=False)
+    assert result.returncode == 2 and "--paper-coefficients" in result.stderr
+    assert not (tmp_path / "synthetic/data").exists()
 
 
 def test_reference_views_and_missing_verification_inputs(tmp_path):

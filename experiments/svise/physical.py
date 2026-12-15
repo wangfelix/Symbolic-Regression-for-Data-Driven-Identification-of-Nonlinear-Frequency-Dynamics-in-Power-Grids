@@ -13,7 +13,7 @@ VARIABLE = re.compile(r"\*(omega|theta)(?:\*\*([123]))?")
 
 @lru_cache(maxsize=2048)
 def coefficients(equation):
-    """Return all ten coefficients or None for a missing or invalid fit.
+    """Return all ten coefficients or None for a missing or invalid equation.
 
     Only expanded expressions emitted by the physical-unit exporter are accepted.
     Parsing both factors together keeps omega**2*theta distinct from omega*theta.

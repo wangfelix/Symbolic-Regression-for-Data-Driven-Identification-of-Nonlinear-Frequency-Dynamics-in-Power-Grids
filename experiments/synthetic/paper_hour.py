@@ -14,9 +14,9 @@ from experiments.synthetic.data import load_trace
 
 
 def replay(omega, theta, record):
-    """Recover physical coefficients from the saved scaled fit, then integrate them."""
+    """Convert the identified equation to physical units and simulate it."""
     if len(omega) != record["n_samples"] or omega.shape != theta.shape:
-        raise ValueError("The simulation length must match the archived fit.")
+        raise ValueError("Use the same number of samples as in the identification run.")
     scale = len(omega) / 10.0
     std_omega = omega.std(ddof=1)
     equation = unscale_equation(
@@ -73,7 +73,7 @@ def main():
     else:
         with path.open("xb") as stream:
             np.savez(stream, omega=omega, theta=theta)
-    print(f"Verified the archived fit. One-hour input available at {path}")
+    print(f"Verified the identified SVISE equation. One-hour input available at {path}")
 
 
 if __name__ == "__main__":

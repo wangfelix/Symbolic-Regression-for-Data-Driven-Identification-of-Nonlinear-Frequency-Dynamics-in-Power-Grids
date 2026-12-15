@@ -119,7 +119,9 @@ def main():
                     if not math.isclose(values[key], value, rel_tol=0, abs_tol=1e-10):
                         errors.append(f"{name} {key} expected {value}, got {values[key]}")
     except (FileNotFoundError, KeyError) as error:
-        parser.error(f"Missing study result {error}. See docs/reproduction.md.")
+        parser.error(
+            f"Missing study result {error}. Run without --verify to show the saved scores."
+        )
     if errors:
         raise SystemExit("\n".join(errors))
     if args.verify:

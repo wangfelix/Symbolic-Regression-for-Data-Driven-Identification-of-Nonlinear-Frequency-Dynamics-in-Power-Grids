@@ -2,7 +2,7 @@
 Analyze dynamically active (sign-flip boundary) chunks from the 1h synthetic
 noiseless SVISE validation.
 
-The synthetic dataset uses dispatch=1 (Korea), where the perturbation sign
+The synthetic dataset uses hourly dispatch, where the perturbation sign
 flips every 6 hours. With 1h chunks, boundary chunks have
 Original_Chunk_Index % 6 == 0. These are the only chunks with sufficient
 dynamical information for equation recovery.

@@ -31,7 +31,7 @@ from experiments.randomness import add_window_seed, seed_svise
 from experiments.results import write_summary
 from experiments.svise.equations import simulate_ode_rmse, unscale_equation
 
-# Empirical model settings (paper configuration and two earlier runs)
+# Empirical model settings
 
 PAPER = {
     "model": "integrator",

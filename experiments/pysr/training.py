@@ -16,7 +16,7 @@ from experiments.pysr.equations import (
 from experiments.randomness import add_window_seed, window_seed
 from experiments.scoring import failed_trajectory
 
-# Settings from the three final training scripts. Tuning uses a separate search space.
+# Search settings for individual windows. Tuning uses a separate search space.
 EMPIRICAL = dict(
     tournament_selection_n=30,
     parsimony=0.1,
@@ -25,8 +25,7 @@ EMPIRICAL = dict(
     populations=50,
 )
 SYNTHETIC = {
-    # Archived tuning combo 4. The old runner transposed size and population count,
-    # which violates PySR’s strict tournament_selection_n < population_size check.
+    # Configuration 4 in reference/synthetic/pysr_tuning_5min.csv.
     5: dict(
         tournament_selection_n=30,
         parsimony=0.01,
@@ -65,7 +64,7 @@ def fit_equation(theta, omega, target, settings, directory, niter=100, seed=None
         output_directory=str(directory),
     )
     model.fit(np.stack([theta, omega], axis=1), target)
-    # The paper scripts explicitly picked minimum loss from the Pareto front.
+    # Select the lowest-loss equation on the Pareto front.
     return model.equations_.loc[model.equations_["loss"].idxmin()]
 
 
@@ -182,5 +181,5 @@ def train_chunks(chunks, prepare, settings, args, timeout=10):
         pd.DataFrame([row]).to_csv(csv_path, mode="w" if first else "a", header=first, index=False)
 
     if not fitted:
-        raise RuntimeError(f"No successful fits in {csv_path}. Check the PySR and Julia setup.")
-    print(f"Saved {fitted}/{end - start} fits to {csv_path}")
+        raise RuntimeError(f"No equations identified in {csv_path}. Check PySR and Julia.")
+    print(f"Saved identified equations for {fitted}/{end - start} windows to {csv_path}")

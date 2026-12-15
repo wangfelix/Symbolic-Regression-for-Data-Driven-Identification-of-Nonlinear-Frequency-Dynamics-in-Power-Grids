@@ -1,17 +1,15 @@
-"""
-Paper figure: two preprocessing paths (SINDy/PySR vs SVISE) using real data from chunk 93070.
+"""Compare preprocessing choices for one window of measured frequency.
 
-Row 1: Empirical -> Gaussian smoothed -> SINDy forward sim
-Row 2: Empirical -> SVISE forward sim (with diffusion band)
+SINDy and PySR use a Gaussian-smoothed signal. The plot compares a SINDy
+simulation on this input with a SVISE simulation on the raw measurements.
 """
 
-import argparse
 import os
 
 import matplotlib
 import numpy as np
 
-from experiments.analysis.windows import paper_window
+from experiments.analysis.windows import simulate_window, window_args
 from experiments.paths import OUTPUT
 
 matplotlib.use("Agg")
@@ -27,13 +25,9 @@ OUTPUT_DIR = OUTPUT / "figures"
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    plot()
-
-
-def plot():
-    t, _, omega_raw, omega_smooth, omega_sim_sindy, omega_sim_svise, row_svise = paper_window(93070)
-    diff_omega = float(row_svise.get("Diffusion_Omega", np.nan))
+    args = window_args(__doc__)
+    t, _, omega_raw, omega_smooth, omega_sim_sindy, omega_sim_svise, row = simulate_window(args)
+    diff_omega = float(row.get("Diffusion_Omega", np.nan))
     has_tube = np.isfinite(diff_omega) and diff_omega > 0
     if has_tube:
         std_tube = 2.0 * np.sqrt(diff_omega * t)
@@ -225,8 +219,8 @@ def plot():
 
     # Save
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    path_png = os.path.join(OUTPUT_DIR, "preprocessing_paths_chunk93070.png")
-    path_pdf = os.path.join(OUTPUT_DIR, "preprocessing_paths_chunk93070.pdf")
+    path_png = os.path.join(OUTPUT_DIR, f"preprocessing_paths_chunk{args.chunk}.png")
+    path_pdf = os.path.join(OUTPUT_DIR, f"preprocessing_paths_chunk{args.chunk}.pdf")
     fig.savefig(path_png, dpi=300, bbox_inches="tight", facecolor="white")
     fig.savefig(path_pdf, bbox_inches="tight", facecolor="white")
     plt.close()

@@ -1,4 +1,4 @@
-"""SINDy fits and training-time simulation shared by all window and tuning jobs."""
+"""SINDy training and simulation shared by all window and tuning jobs."""
 
 import csv
 import warnings
@@ -142,7 +142,7 @@ def write_header(path, indices, degree):
 
 
 def append_result(path, index, original, result):
-    """Persist each window immediately so interrupted cluster jobs retain completed fits."""
+    """Write each window immediately so an interruption preserves the identified equations."""
     with open(path, "a", newline="") as stream:
         csv.writer(stream).writerow(
             [

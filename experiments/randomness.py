@@ -1,4 +1,4 @@
-"""Optional, partition-independent seeds for new fits on individual windows."""
+"""Optional, partition-independent seeds for training on individual windows."""
 
 import numpy as np
 

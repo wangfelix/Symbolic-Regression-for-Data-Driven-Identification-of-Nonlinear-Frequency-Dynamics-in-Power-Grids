@@ -14,7 +14,7 @@ from experiments.synthetic.model import data_cleaning
 
 
 def read_omega(directory, name):
-    """Prefer the original full-length NPY when explicitly supplied, else the paired NPZ."""
+    """Read angular velocity from a standalone NPY or a paired NPZ trace."""
     npy = directory / f"{name}.npy"
     if npy.is_file():
         return np.load(npy, mmap_mode="r", allow_pickle=False)

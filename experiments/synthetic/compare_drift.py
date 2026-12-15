@@ -2,7 +2,7 @@
 Compute RMSE between synthetic and real datasets.
 
 Compares Kramers-Moyal drift D1(omega) curves and omega distributions between
-the synthetic noiseless dataset and the real South Korean frequency data.
+the noiseless simulation and a measured frequency series.
 This follows Wen et al. (2024) Appendix validation approach.
 
 Usage:

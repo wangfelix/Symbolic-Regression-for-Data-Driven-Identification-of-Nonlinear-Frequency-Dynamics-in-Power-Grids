@@ -1,4 +1,4 @@
-"""Common locations for the study. Environment overrides are resolved once per process."""
+"""Input and output paths. Environment overrides are resolved once per process."""
 
 import os
 from pathlib import Path
@@ -13,16 +13,14 @@ SYNTHETIC = (
     .resolve()
 )
 
-EMPIRICAL_STEM = "South_Korea_2024-08-15_2025-08-31_1s"
-
 
 def empirical_path():
-    """Prefer the full Parquet file. The older partial recording has different chunk IDs."""
-    if "GRIDFREQ_EMPIRICAL" in os.environ:
+    """Use an explicit recording or look for recording.csv or recording.parquet."""
+    if os.environ.get("GRIDFREQ_EMPIRICAL"):
         return str(Path(os.environ["GRIDFREQ_EMPIRICAL"]).expanduser().resolve())
-    parquet = DATA / f"{EMPIRICAL_STEM}.parquet"
-    pickle = DATA / f"{EMPIRICAL_STEM}.pkl"
-    return str(pickle if pickle.is_file() and not parquet.is_file() else parquet)
+    csv = DATA / "recording.csv"
+    parquet = DATA / "recording.parquet"
+    return str(parquet if parquet.is_file() and not csv.is_file() else csv)
 
 
 def output_path(*parts):

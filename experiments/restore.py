@@ -1,4 +1,4 @@
-"""Unpack the paper's model fits from reference/ into the output directory."""
+"""Unpack the identified equations and scores from reference/ into the output directory."""
 
 import argparse
 import hashlib
@@ -40,7 +40,7 @@ def fit_tables(dataset, method):
                     or ".." in path.parts
                     or path.suffix not in {".csv", ".json"}
                 ):
-                    raise ValueError(f"Unexpected fit table: {member.name}")
+                    raise ValueError(f"Unexpected results table: {member.name}")
                 if method is None or path.parts[1] == method:
                     with tables.extractfile(member) as source:
                         yield path, source

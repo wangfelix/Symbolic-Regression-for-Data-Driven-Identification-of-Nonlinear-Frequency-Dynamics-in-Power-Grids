@@ -20,14 +20,14 @@ def read_recording(data_path=None):
     if not path.is_file():
         raise FileNotFoundError(
             f"Missing recording {path}. Set GRIDFREQ_EMPIRICAL to your 1 Hz CSV or Parquet file. "
-            "See docs/data.md for the schema and the synthetic example."
+            "See docs/data.md for the input format."
         )
     if path.suffix == ".parquet":
         data = pd.read_parquet(path)
     elif path.suffix == ".csv":
         data = pd.read_csv(path, parse_dates=["timestamp"], index_col="timestamp")
     elif path.suffix in {".pkl", ".pickle"}:
-        # Legacy local data only. Never load a pickle from an untrusted source.
+        # Only load pickle files from a trusted source.
         data = pd.read_pickle(path)
     else:
         raise ValueError(f"Expected a .parquet, .csv or .pkl recording, got {path}")
@@ -52,10 +52,9 @@ def read_recording(data_path=None):
 
 
 def interpolate(data, limit=10):
-    """Apply the original study preprocessing in place, before selecting windows.
+    """Interpolate in place and recompute quality flags before selecting windows.
 
     pandas fills at most the first 'limit' values of each gap, even in longer gaps.
-    The original runners recomputed QI from the interpolated frequency.
     """
     data["freq"] = data["freq"].interpolate(method="time", limit=limit)
     if "QI" in data.columns:
@@ -76,7 +75,7 @@ def valid_rows(data):
 
 
 def get_all_valid_chunks(data, chunk_minutes=5):
-    """Return (clock start, frame) pairs in the same order as the archived runs."""
+    """Return complete (clock start, frame) pairs in chronological order."""
     filtered = valid_rows(data)
     groups = filtered.groupby(filtered.index.floor(f"{chunk_minutes}min"))
     chunks = [(start, frame) for start, frame in groups if len(frame) == 60 * chunk_minutes]

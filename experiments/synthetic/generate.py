@@ -1,20 +1,14 @@
-"""Generate paired 1 Hz Model 2 trajectories from archived or re-estimated parameters."""
+"""Simulate the 1D-L-KM swing equation with Euler–Maruyama steps of one second."""
 
 import argparse
 import json
 import os
 from pathlib import Path
 
-import matplotlib
 import numpy as np
 import pandas as pd
 
-from experiments.empirical.data import NOMINAL_HZ
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-
-from experiments.empirical.data import load_data
+from experiments.empirical.data import NOMINAL_HZ, load_data
 from experiments.paths import REFERENCE, SYNTHETIC, empirical_path
 from experiments.synthetic.model import (
     Euler_Maruyama_Model2,
@@ -26,7 +20,7 @@ from experiments.synthetic.model import (
     power_mismatch,
 )
 
-DISPATCH = 1  # Hourly dispatch (Korea's current schedule)
+DISPATCH = 1  # Hourly dispatch
 DELTA_T = 1.0  # Euler-Maruyama time step (seconds)
 T_FINAL = 900 * 96 * 30  # 30 days in seconds (= 2,592,000)
 SEED = 42
@@ -40,11 +34,11 @@ DIST_DIFF = 500
 
 
 def estimate_parameters(data_path, sigma, samples):
-    """Estimate the coefficients from the SK measurements as in the original generator."""
+    """Estimate the coefficients from the selected 1 Hz recording."""
     # Step 1: Load and clean data
     freq = load_data(data_path)["freq"].dropna()
 
-    # Apply data cleaning (adapted for 60 Hz grid)
+    # Use a frequency band of ±1 Hz around the nominal frequency.
     freq_clean = data_cleaning(freq, freq_limits=(NOMINAL_HZ - 1, NOMINAL_HZ + 1))
 
     # Drop remaining NaN
@@ -147,8 +141,22 @@ def saved_parameters(sigma):
     return json.loads((REFERENCE / "synthetic" / files[sigma]).read_text())
 
 
+def paper_parameters():
+    """Use the published control coefficients and the saved forcing and noise scales."""
+    params = saved_parameters(60)
+    c_omega, c_theta = -9.07e-3, -1.52e-5
+    # Model 2 multiplies the primary control coefficient by the decay rate.
+    params.update(
+        c_1=c_omega,
+        c_2=c_theta,
+        c_2_decay=c_theta / c_omega,
+        model="1D-L-KM (Model 2)",
+        equation="dtheta = omega dt, domega = (c_1*omega + c_2*theta + P0(t)) dt + epsilon dW",
+    )
+    return params
+
+
 def simulate(params, noisy):
-    # The archived Model 2 integrator uses only the estimated parameters.
     return Euler_Maruyama_Model2(
         data=None,
         c_1=params["c_1"],
@@ -163,6 +171,10 @@ def simulate(params, noisy):
 
 
 def plot_trace(omega_synth, theta_synth, P_driving, output_dir):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(3, 1, figsize=(14, 10))
 
@@ -209,8 +221,14 @@ def main():
     parser.add_argument(
         "--samples", type=int, default=T_FINAL, help="Seconds at 1 Hz (default 30 days)"
     )
-    parser.add_argument(
+    parameters = parser.add_mutually_exclusive_group()
+    parameters.add_argument(
         "--sigma", type=int, default=60, help="Detrending width for parameter estimation"
+    )
+    parameters.add_argument(
+        "--paper-coefficients",
+        action="store_true",
+        help="Use the published c_omega = -9.07e-3 and c_theta = -1.52e-5",
     )
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument(
@@ -234,6 +252,8 @@ def main():
         parser.error("Use at least 300 samples and a nonnegative sigma.")
     if args.data_path and not args.estimate:
         parser.error("--data-path requires --estimate")
+    if args.paper_coefficients and args.estimate:
+        parser.error("Choose either --paper-coefficients or --estimate.")
     out = args.output_dir
     names = [
         "synthetic_without_wiener.npz",
@@ -248,16 +268,23 @@ def main():
         parser.error(f"Existing data in {out}. Choose a new --output-dir or pass --overwrite.")
     if args.estimate:
         params = estimate_parameters(args.data_path or empirical_path(), args.sigma, args.samples)
+        source = "estimated"
+    elif args.paper_coefficients:
+        params = paper_parameters()
+        source = "paper_coefficients"
     else:
         params = saved_parameters(args.sigma)
+        source = "archived_parameters"
     params.update(
         t_final=args.samples,
         n_samples=args.samples,
         seed=args.seed,
         n_5min_chunks=args.samples // 300,
         detrend_sigma=args.sigma,
-        source="estimated" if args.estimate else "archived_parameters",
+        source=source,
     )
+    if args.example_csv:
+        params["nominal_freq_hz"] = NOMINAL_HZ
     out.mkdir(parents=True, exist_ok=True)
     for noisy, name in enumerate(names[:2]):
         omega, theta, driving = simulate(params, noisy)

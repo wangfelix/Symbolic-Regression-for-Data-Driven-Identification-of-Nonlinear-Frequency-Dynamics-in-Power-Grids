@@ -1,18 +1,18 @@
 """
-Compute 1D-L-KM reference model RMSE on empirical SK data.
+Compute 1D-L-KM reference model errors on a frequency recording.
 
 For each chunk of empirical data, forward-simulates the 1D-L-KM Model 2 ODE
 (using KM-estimated coefficients from the synthetic dataset generation) from
 the chunk's initial conditions. Computes RMSE between simulated omega and
 the Gaussian-filtered empirical omega.
 
-This reproduces the 1D-L-KM reference column in Wen et al. Table 1 (Appendix A.2).
+The reference model follows Wen et al. (2024).
 
 Usage:
     # 5-minute chunks (for comparison with SVISE 5-min results):
     python -m experiments.empirical.baseline --chunk-minutes 5 --sigma 60
 
-    # 1-hour chunks (for comparison with Wen et al. Table 1):
+    # 1-hour chunks:
     python -m experiments.empirical.baseline --chunk-minutes 60 --sigma 60
 
     # Process a subset of chunks (for SLURM array jobs):
@@ -33,7 +33,7 @@ from experiments.paths import REFERENCE, empirical_path, output_path
 from experiments.results import write_summary
 from experiments.scoring import integrate
 
-# Ground truth parameters (from SK KM estimation)
+# Reference coefficients from Kramers–Moyal estimation
 
 GROUND_TRUTH_PATH = REFERENCE / "synthetic" / "ground_truth_params.json"
 
@@ -138,7 +138,7 @@ def estimate_P0_for_chunk(omega_filtered, c_omega, c_theta, dt):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Compute 1D-L-KM reference RMSE on empirical SK data"
+        description="Compute 1D-L-KM reference RMSE for a frequency recording"
     )
     # Auto-detect data path
     default_data = empirical_path()

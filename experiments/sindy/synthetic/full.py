@@ -1,4 +1,4 @@
-"""Fit SINDy to one continuous segment of the noisy synthetic trace."""
+"""Fit SINDy to one continuous synthetic segment and compare its drift coefficients."""
 
 import argparse
 import datetime
@@ -20,7 +20,7 @@ from experiments.synthetic.data import (
     trace_path,
 )
 
-# Defaults of the original continuous fit
+# Defaults for training on a continuous segment
 
 SIGMA = 60  # Gaussian smoothing sigma (seconds)
 DEGREE = 1  # Polynomial library degree
@@ -48,6 +48,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples", type=int, default=N_SAMPLES, help="Maximum number of samples")
     parser.add_argument(
+        "--noiseless", action="store_true", help="Use the trajectory without Wiener noise"
+    )
+    parser.add_argument(
         "--sigma", type=float, default=SIGMA, help="Gaussian width in seconds (0 for raw)"
     )
     args = parser.parse_args()
@@ -56,7 +59,7 @@ def main():
     start_time = time.time()
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
 
-    data_path = trace_path()
+    data_path = trace_path(noisy=not args.noiseless)
 
     # Load data
     omega_raw, theta_raw = (array[: args.samples] for array in load_trace(data_path))
@@ -85,10 +88,11 @@ def main():
 
     model = fit(X, DEGREE, STLSQ_THRESHOLD, dt=DT)
     fit_time = time.time() - t0
-    log.info(f"  SINDy fit done in {fit_time:.1f}s")
+    log.info(f"  SINDy training completed in {fit_time:.1f}s")
 
     # Extract equations
-    eqs = model.equations()
+    # Three decimal places would hide the secondary control coefficient.
+    eqs = model.equations(precision=10)
     eq_theta = eqs[0] if len(eqs) > 0 else "N/A"
     eq_omega = eqs[1] if len(eqs) > 1 else "N/A"
 
@@ -218,7 +222,7 @@ def main():
             "n_samples": len(omega),
             "n_days": len(omega) / 86400,
             "dt": DT,
-            "dataset": "synthetic_with_wiener",
+            "dataset": "synthetic_without_wiener" if args.noiseless else "synthetic_with_wiener",
         },
         "equations": {
             "d_theta_dt": eq_theta,
@@ -231,7 +235,8 @@ def main():
         "timestamp": timestamp,
     }
 
-    summary_path = os.path.join(results_dir, f"summary_{timestamp}.json")
+    prefix = "summary_noiseless" if args.noiseless else "summary"
+    summary_path = os.path.join(results_dir, f"{prefix}_{timestamp}.json")
     with open(summary_path, "w") as f:
         write_summary(summary, f, indent=4)
 

@@ -5,8 +5,8 @@ Reads the equation from a SVISE results CSV, re-simulates the ODE from initial
 conditions, and plots against the empirical data for visual comparison.
 
 Usage:
-    python -m experiments.svise.empirical.plot --run-dir paper --chunks 1234 5678
-    python -m experiments.svise.empirical.plot --run-dir combo38 --best 5
+    python -m experiments.svise.empirical.plot --run-dir first --chunks 0 1
+    python -m experiments.svise.empirical.plot --run-dir first --best 5
 """
 
 import argparse

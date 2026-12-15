@@ -26,7 +26,7 @@ from experiments.synthetic.data import (
     trace_path,
 )
 
-# Defaults of the original continuous fit
+# Defaults for training on a continuous segment
 
 DEFAULTS = {
     "sigma": 0,
@@ -81,10 +81,10 @@ def main():
     )
     parser.add_argument("--run-name", help="Group tuning results under one directory")
     parser.add_argument(
-        "--time-scale", type=float, default=30.0, help="Time scale for non-sweep fits"
+        "--time-scale", type=float, default=30.0, help="Time scale for runs without --combo-index"
     )
     parser.add_argument(
-        "--double", action="store_true", help="Use float64 for numerically sensitive fits"
+        "--double", action="store_true", help="Use float64 for numerically sensitive training runs"
     )
     parser.add_argument("--seed", type=int, help="Set NumPy and torch seeds for a new run")
     args = parser.parse_args()
@@ -99,8 +99,8 @@ def main():
     hp["sigma"] = args.sigma
     if args.double:
         torch.set_default_dtype(torch.float64)
-    # The installed cluster integrator fixed the final marginal model at 200
-    # inducing locations even when the recorded grid requested fewer.
+    # The continuous sweep uses 200 inducing locations in the integrator's
+    # final marginal model, independently of the requested grid value.
     effective_n_tau = (
         200 if args.combo_index is not None and hp["model"] == "integrator" else hp["n_tau"]
     )
@@ -129,8 +129,7 @@ def main():
         theta = theta_raw.copy()
     log.info(f"  Smoothing done in {time.time() - t0:.1f}s")
 
-    # The archived hourly sweep used a time scale of 360 seconds. Its scaled
-    # equations reproduce the saved physical coefficients with this value.
+    # Map each sweep segment to ten time units (360 seconds per unit for one hour).
     t_scale = len(omega) / 10.0 if args.combo_index is not None else args.time_scale
     t_arr = np.arange(len(omega)) * DT
     X = np.stack([theta, omega], axis=1)

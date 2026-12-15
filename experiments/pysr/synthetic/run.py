@@ -21,7 +21,7 @@ def main():
     args = parser.parse_args()
     args.out = args.out or results_dir(args) / "chunks"
     chunks = load_synthetic_data(args.data or trace_path(args.noisy), args.minutes * 60)
-    # The archived t_start field stores the ordinal window number.
+    # Synthetic results use the window index for t_start.
     windows = [(chunk["chunk_index"], chunk) for chunk in chunks]
     train_chunks(
         windows,

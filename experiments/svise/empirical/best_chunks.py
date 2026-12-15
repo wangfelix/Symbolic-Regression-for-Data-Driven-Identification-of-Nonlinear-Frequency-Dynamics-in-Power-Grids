@@ -4,8 +4,8 @@ Find chunks with the best (lowest) forward-simulated ODE RMSE.
 Reads the combined CSV from a SVISE run and ranks chunks by Sim_RMSE_Omega.
 
 Usage:
-    python -m experiments.svise.empirical.best_chunks --run-dir paper
-    python -m experiments.svise.empirical.best_chunks --run-dir combo38 --top 20
+    python -m experiments.svise.empirical.best_chunks --run-dir first
+    python -m experiments.svise.empirical.best_chunks --run-dir first --top 20
 """
 
 import argparse

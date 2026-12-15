@@ -11,7 +11,7 @@ def generate_all_combos(space):
 
 
 def sample_random_combos(space, n_samples, seed=42):
-    """Preserve the cluster's different index order for the sampled grid."""
+    """Sample grid indices with the first parameter varying fastest."""
     total = math.prod(len(values) for values in space.values())
     if n_samples >= total:
         return generate_all_combos(space)

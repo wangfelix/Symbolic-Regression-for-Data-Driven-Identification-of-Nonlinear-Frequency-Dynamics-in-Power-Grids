@@ -1,4 +1,4 @@
-"""Redraw the published model comparison from the tabulated plot inputs."""
+"""Compare the magnitudes of polynomial coefficients across PySR, SINDy and SVISE."""
 
 import argparse
 from pathlib import Path

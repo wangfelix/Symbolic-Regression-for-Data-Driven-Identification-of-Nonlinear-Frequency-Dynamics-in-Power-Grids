@@ -18,7 +18,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", help="Path to a local 1 Hz recording")
     args = parser.parse_args()
-    data = read_recording(args.data)
+    try:
+        data = read_recording(args.data)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     print(f"{data.index.min()} to {data.index.max()}")
     print(f"  Total measurements      {len(data):>12,}")
     print(f"  Missing frequency       {data.freq.isna().sum():>12,}")
@@ -26,7 +29,7 @@ def main():
         print(f"  QI != 0                 {data.QI.ne(0).sum():>12,}")
     print("Before interpolation")
     describe(data)
-    print("After study preprocessing")
+    print("After interpolation and quality flag updates")
     describe(interpolate(data))
 
 

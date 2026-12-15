@@ -9,7 +9,7 @@ from experiments.paths import OUTPUT
 from experiments.pysr.equations import COEF_KEYS, COEF_LABELS, coefficient_table
 from experiments.svise.physical import coefficients
 
-# The original wide summaries use these ASCII labels in PolynomialLibrary order.
+# Wide summaries use these ASCII labels in PolynomialLibrary order.
 KEYS = [
     "const",
     "theta",
@@ -49,7 +49,7 @@ def svise_stats(table):
 
 
 def pysr_stats(table):
-    """Missing terms are absent. The historical standard deviation uses signed values."""
+    """Omit missing terms and calculate the standard deviation of signed values."""
     values = table[COEF_KEYS].replace([np.inf, -np.inf], np.nan)
     values = values.rename(columns=dict(zip(COEF_KEYS, COEF_LABELS, strict=True)))[LABELS]
     return values.abs().mean().to_numpy(), values.std().to_numpy()

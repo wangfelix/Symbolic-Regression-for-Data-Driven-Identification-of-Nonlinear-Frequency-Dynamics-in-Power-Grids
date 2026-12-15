@@ -2,7 +2,7 @@
 Aggregate results from SVISE evaluation on synthetic noisy dataset.
 
 Reads all per-chunk CSV files, combines them, re-simulates each chunk
-from the physical equation coefficients or scaled fit, applies a divergence filter
+using the identified equation in physical or scaled units, applies a divergence filter
 (|omega_sim| > threshold → unstable), and reports RMSE statistics
 for stable chunks only.
 

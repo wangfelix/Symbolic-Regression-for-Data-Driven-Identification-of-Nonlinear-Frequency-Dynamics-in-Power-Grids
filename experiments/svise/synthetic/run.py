@@ -32,7 +32,7 @@ from experiments.results import write_summary
 from experiments.svise.equations import simulate_ode_rmse, unscale_equation
 from experiments.synthetic.data import load_synthetic_data, prepare_synthetic_chunk, trace_path
 
-# Configurations used in the five-minute and hourly cluster runs.
+# Model settings for five-minute and hourly windows.
 NOISY_5MIN = {
     "model": "integrator",
     "sigma": 0,

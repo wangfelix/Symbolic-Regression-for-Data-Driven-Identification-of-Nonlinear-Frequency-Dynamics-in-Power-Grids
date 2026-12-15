@@ -1,4 +1,4 @@
-"""Score the study's degree-three projections or the complete fitted expressions."""
+"""Score the study's degree-three projections or the complete identified equations."""
 
 import argparse
 from pathlib import Path

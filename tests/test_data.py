@@ -4,15 +4,32 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from experiments import paths
 from experiments.empirical import data
 from experiments.synthetic.data import load_synthetic_data, load_trace, prepare_synthetic_chunk
-from experiments.synthetic.generate import saved_parameters, simulate
+from experiments.synthetic.generate import paper_parameters, saved_parameters, simulate
 from experiments.synthetic.pointwise import compute_pointwise_error
 
 
 def frame(count=900):
     index = pd.date_range("2024-01-01 09:00:00", periods=count, freq="s")
     return pd.DataFrame({"freq": 60 + np.arange(count) / 10000, "QI": 0}, index=index)
+
+
+def test_recording_path_precedence(monkeypatch, tmp_path):
+    monkeypatch.setattr(paths, "DATA", tmp_path)
+    monkeypatch.delenv("GRIDFREQ_EMPIRICAL", raising=False)
+    with pytest.raises(FileNotFoundError, match="GRIDFREQ_EMPIRICAL"):
+        data.read_recording()
+    frame(300).to_parquet(tmp_path / "recording.parquet")
+    assert len(data.read_recording()) == 300
+    frame(600).to_csv(tmp_path / "recording.csv", index_label="timestamp")
+    assert len(data.read_recording()) == 600
+    other = tmp_path / "custom.parquet"
+    frame(900).rename_axis("timestamp").reset_index().to_parquet(other, index=False)
+    monkeypatch.setenv("GRIDFREQ_EMPIRICAL", str(other))
+    assert len(data.read_recording()) == 900
+    assert len(data.read_recording(tmp_path / "recording.csv")) == 600
 
 
 def test_gap_rules_and_window_ids(tmp_path):
@@ -121,6 +138,30 @@ def test_archived_model_and_dispatch():
     assert phase[0] == theta[0]
 
 
+def test_swing_equation_euler_maruyama_steps():
+    params = dict(paper_parameters(), t_final=3600, seed=42)
+    assert params["c_1"] == -9.07e-3
+    assert params["c_2"] == -1.52e-5
+    assert params["c_1"] * params["c_2_decay"] == pytest.approx(params["c_2"])
+    assert params["delta_t"] == 1
+    defaults = saved_parameters(60)
+    assert params["Delta_P"] == defaults["Delta_P"]
+    assert params["epsilon"] == defaults["epsilon"]
+
+    # Both traces use the same starting state and the same one-hour dispatch.
+    rng = np.random.RandomState(42)
+    initial = rng.normal(size=2) / 10
+    increments = rng.normal(size=3600)[1:]
+    for noisy in (False, True):
+        omega, theta, driving = simulate(params, noisy)
+        np.testing.assert_array_equal([theta[0], omega[0]], initial)
+        np.testing.assert_array_equal(driving[1:], params["Delta_P"])
+        np.testing.assert_allclose(theta[1:], theta[:-1] + omega[:-1], atol=1e-13, rtol=0)
+        drift = -9.07e-3 * omega[:-1] - 1.52e-5 * theta[:-1] + params["Delta_P"]
+        diffusion = params["epsilon"] * increments if noisy else 0
+        np.testing.assert_allclose(np.diff(omega), drift + diffusion, atol=1e-15, rtol=0)
+
+
 def test_filtered_windows_keep_their_original_ids(tmp_path):
     path = tmp_path / "simulation.npz"
     np.savez(
@@ -137,6 +178,12 @@ def test_filtered_windows_keep_their_original_ids(tmp_path):
 
 def test_trace_validation_and_pointwise_metrics(tmp_path):
     path = tmp_path / "bad.npz"
+    np.savez(path, omega=[0, 1])
+    with pytest.raises(ValueError, match="omega.*theta"):
+        load_trace(path)
+    np.savez(path, omega=["zero", "one"], theta=[1, 2])
+    with pytest.raises(ValueError, match="real numbers"):
+        load_trace(path)
     np.savez(path, omega=[0, 1], theta=[1])
     with pytest.raises(ValueError, match="equal length"):
         load_trace(path)

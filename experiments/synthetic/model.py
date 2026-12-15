@@ -4,7 +4,7 @@ Utility functions for synthetic dataset generation and validation.
 Ported from Wen et al. reference implementation:
 https://github.com/KIT-IAI-DRACOS/Stochastic-modelling-of-power-grid-frequency-applied-to-islands
 
-Adapted for the South Korean grid (60 Hz nominal frequency).
+The default nominal grid frequency is 60 Hz.
 """
 
 import numpy as np
@@ -180,7 +180,7 @@ def power_mismatch(
         time_res: time resolution in seconds
         dispatch: number of dispatch events per hour
             dispatch=0: no dispatch
-            dispatch=1: hourly dispatch (Korea)
+            dispatch=1: hourly dispatch
             dispatch=2: half-hourly dispatch
         start_minute, end_minute: window bounds around dispatch time (in minutes)
         length_seconds_of_interval: size of regression windows (seconds)
@@ -534,11 +534,11 @@ def Euler_Maruyama_Model2(
     t_final=2592000,
     seed=42,
 ):
-    """Generate synthetic frequency data using Model 2 (linear with dispatch).
+    """Integrate the 1D-L-KM swing equation (Model 2) with Euler–Maruyama.
 
-    Model 2 equations:
-        dtheta/dt = omega
-        domega/dt = c_1*omega + c_2_decay*c_1*theta + Delta_P*P(t)*sign(t) + epsilon*dW
+    With c_omega = c_1, c_theta = c_1*c_2_decay and P0(t) = Delta_P*P(t)*sign(t):
+        dtheta = omega dt
+        domega = (c_omega*omega + c_theta*theta + P0(t)) dt + epsilon dW
 
     Args:
         data: real frequency data (omega, for daily profile estimation)

@@ -10,7 +10,7 @@ Works for both 5-min and 1-hour chunks via --minutes.
 
 Usage:
     python -m experiments.sindy.synthetic.aggregate --run-name study
-    python -m experiments.sindy.synthetic.aggregate --run-name run_SLURM_XXX --minutes 60
+    python -m experiments.sindy.synthetic.aggregate --run-name hourly --minutes 60
 """
 
 import argparse

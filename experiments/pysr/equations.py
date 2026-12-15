@@ -28,7 +28,7 @@ COEF_LABELS = ["1", "θ", "ω", "θω", "θ²", "ω²", "θ³", "θ²ω", "θω�
 
 
 def coefficient_table(directory):
-    """Prefer a fresh expansion while keeping the restored bytes available for verification."""
+    """Use recomputed coefficients when available, otherwise the saved coefficients."""
     new = directory / "results_recomputed_coefs.csv"
     archived = directory / "archived_coefficients.csv"
     return archived if archived.is_file() and not new.is_file() else new
@@ -61,7 +61,7 @@ def extract_coefficients(expr):
     """Preserve missing terms as NaN for occurrence and magnitude statistics."""
     if expr is None:
         return dict.fromkeys(COEF_KEYS, np.nan)
-    # Poly.terms() preserves the explicit zero constant in an identically zero fit.
+    # Poly.terms() preserves the explicit zero constant in an identically zero equation.
     terms = dict(sp.Poly(sp.expand(expr), THETA, OMEGA).terms())
     return {key: float(terms.get(power, np.nan)) for key, power in COEF_MAP.items()}
 
@@ -69,12 +69,12 @@ def extract_coefficients(expr):
 def pysr_expr_to_func(equation):
     expr = parse_equation(equation)
     if expr is None:
-        raise ValueError("Missing fitted equation")
+        raise ValueError("Missing identified equation")
     return sp.lambdify((THETA, OMEGA), expr, modules="math")
 
 
 def recompute(df):
-    """Keep the lowest-loss fit for repeated chunks, as in the original evaluation."""
+    """Keep the identified equation with the lowest loss for each repeated window."""
     df = df.sort_values("loss").drop_duplicates("chunk_id").reset_index(drop=True)
     records = [extract_coefficients(parse_equation(eq)) for eq in df["equation"]]
     df[COEF_KEYS] = pd.DataFrame.from_records(records, columns=COEF_KEYS)

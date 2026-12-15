@@ -43,7 +43,7 @@ def main():
         )
     )
     stats.to_csv(directory / "coefficient_stats.csv", index_label="term")
-    print("Coefficient statistics across all fits, omitting absent terms:")
+    print("Coefficient statistics across identified equations, omitting absent terms")
     print(stats)
 
 
