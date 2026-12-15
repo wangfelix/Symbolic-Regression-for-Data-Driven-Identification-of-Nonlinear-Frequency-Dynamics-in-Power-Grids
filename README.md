@@ -9,7 +9,7 @@ Felix Wang, Maily Doan, Xinyi Wen and Benjamin Schäfer<br>
 | :---: | :---: | :---: |
 | [![PySR simulation follows the initial rise, decline and late recovery in the smoothed frequency signal.](docs/figures/forward-pysr.png)](docs/figures/forward-pysr.png) | [![SVISE simulation levels off towards the end of the window. The shaded region shows the diffusion band.](docs/figures/forward-svise.png)](docs/figures/forward-svise.png) | [![SINDy simulation follows both changes in direction but underestimates the depth of the dip near 200 seconds.](docs/figures/forward-sindy.png)](docs/figures/forward-sindy.png) |
 
-**Forward simulations** (dashed red) and 1 Hz measurements (blue) show the angular frequency deviation ω over the same five-minute window in the South Korean power grid. [View the identified equations](reference/README.md#forward-simulations)
+**Forward simulations** (dashed red) and 1 Hz measurements (blue) show the angular frequency deviation ω over a five-minute window in the South Korean power grid.
 
 ## Methods
 
